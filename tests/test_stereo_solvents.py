@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 from rdkit import Chem
-from rdkit.Chem import AllChem
+from rdkit.Chem import AllChem, rdMolTransforms
 
 import nmr_predicator_nmrshiftdb2 as plugin
 from nmr_predicator_nmrshiftdb2 import database as db
@@ -45,6 +45,75 @@ def test_stereo_keys_survive_atom_renumbering(smiles):
     other = Chem.RenumberAtoms(mol, order)
     for new, old in enumerate(order):
         assert db.environment_keys(other, new) == db.environment_keys(mol, old)
+
+
+def _embedded(smiles, seed=1):
+    mol = Chem.AddHs(Chem.MolFromSmiles(smiles))
+    assert AllChem.EmbedMolecule(mol, randomSeed=seed) == 0
+    return mol
+
+
+def _is_cis(mol, idx, near, far, reference):
+    return abs(rdMolTransforms.GetDihedralDeg(mol.GetConformer(), idx, near, far, reference)) < 90
+
+
+@pytest.mark.parametrize("radius", [0, 2, 3, 4])
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_methyls_cis_and_trans_on_a_double_bond_have_their_own_keys(radius, seed):
+    reference = _embedded("CC(C)=CC", 7)
+    other = _embedded("CC=C(C)C", seed)
+    sides = {_is_cis(reference, i, 1, 3, 4): _coordinate_keys(reference, i)[radius] for i in (0, 2)}
+    assert len(set(sides.values())) == 2
+    for idx in (3, 4):
+        assert _coordinate_keys(other, idx)[radius] == sides[_is_cis(other, idx, 2, 1, 0)]
+
+
+def _coordinate_keys(mol, center):
+    heavy, mapping = db.heavy_graph(db.prepare_molecule(mol))
+    return db.environment_keys(heavy, mapping[center])
+
+
+@pytest.mark.parametrize("smiles, pair", [("CC(C)=C(C)C", (0, 2)), ("C=C(C)C", (2, 3)),
+                                          ("CC(C)=CC(=O)C=C(C)C", None)])
+def test_groups_that_symmetry_makes_equal_share_a_key(smiles, pair):
+    mol = _embedded(smiles)
+    if pair is None:  # phorone: the cis methyls of both ends
+        pair = [next(i for i in methyls if _is_cis(mol, i, near, far, 4))
+                for methyls, near, far in [((0, 2), 1, 3), ((8, 9), 7, 6)]]
+    assert _coordinate_keys(mol, pair[0]) == _coordinate_keys(mol, pair[1])
+
+
+def test_side_marks_stay_out_of_fragments_without_the_double_bond():
+    """The OCH2 of an alkylidene malonate is an ordinary ethyl ester at radius 2."""
+    malonate = _embedded("CCOC(=O)C(=CC)C(=O)OCC")
+    assert _coordinate_keys(malonate, 1)[2] == keys("CCOC(=O)CC", 1)[2]
+    assert _coordinate_keys(malonate, 3)[3] != _coordinate_keys(malonate, 8)[3]
+
+
+def test_atoms_at_one_place_do_not_stop_the_search():
+    mol = Chem.MolFromSmiles("CC(C)=CC")
+    mol.AddConformer(Chem.Conformer(mol.GetNumAtoms()))
+    assert db.heavy_graph(mol)[0].GetNumAtoms() == 5
+
+
+def test_bundled_references_tell_prenyl_methyls_apart():
+    mol = _embedded("CC(C)=CC")
+    ppm = {row["idx"]: row["ppm"] for row in db.predict(mol, "13C")["data"]}
+    for idx in (0, 2):
+        assert ppm[idx] == pytest.approx(17.7 if _is_cis(mol, idx, 1, 3, 4) else 25.7, abs=0.4)
+
+
+@pytest.mark.parametrize("drawn, differs", [("OCC", False), ("CCN", True), (None, False)])
+def test_edited_drawing_is_reported_before_the_prediction(drawn, differs):
+    data = SimpleNamespace(atoms={0: {}} if drawn else {}, to_rdkit_mol=lambda: Chem.MolFromSmiles(drawn))
+    context = MagicMock()
+    context.current_molecule = _embedded("CCO")
+    window = context.get_main_window.return_value
+    window.nmr_worker = None
+    window.state_manager.data = data
+    with patch.object(plugin, "ask_conditions", return_value=(None, None, False)) as ask:
+        plugin.run_prediction(context)
+    assert ask.call_args.args == (window, differs)
 
 
 def test_explicit_hydrogens_do_not_change_stereostructure():

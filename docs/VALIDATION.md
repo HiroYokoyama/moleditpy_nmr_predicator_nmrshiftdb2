@@ -3,18 +3,18 @@
 [Back to the README](../README.md) · [Search architecture](../ARCHITECTURE.md)
 
 The pinned export contains 58,187 records. The accepted subset and exact counts
-are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.0.3/nmr_predicator_nmrshiftdb2/data/provenance.json). Validation holds out entire nonstereochemical
+are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.0.5/nmr_predicator_nmrshiftdb2/data/provenance.json). Validation holds out entire nonstereochemical
 molecular connectivities, including duplicate spectra and stereoisomers, so a
 held-out molecule cannot also supply exact-structure or local training references.
 
 | Solvent | Accepted spectra | 1H coverage | 1H MAE / ppm | 13C coverage | 13C MAE / ppm |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Acetone-d6 | 116 | 0.0% | — | 16.9% | 1.822 |
+| Acetone-d6 | 116 | 0.0% | — | 17.1% | 1.804 |
 | C6D6 | 88 | 0.0% | — | 0.0% | — |
 | CCl4 | 63 | 0.0% | — | 32.0% | 1.266 |
 | CD3CN | 21 | 0.0% | — | 0.0% | — |
-| CD3OD | 251 | 14.1% | 0.134 | 36.5% | 1.604 |
-| CDCl3 | 2494 | 46.3% | 0.165 | 41.3% | 1.673 |
+| CD3OD | 251 | 14.0% | 0.134 | 36.7% | 1.595 |
+| CDCl3 | 2494 | 46.3% | 0.165 | 41.5% | 1.703 |
 | D2O | 824 | 50.4% | 0.202 | 34.4% | 4.598 |
 | DMSO-d6 | 407 | 29.9% | 0.361 | 42.0% | 1.843 |
 | Pyridine-d5 | 62 | — | — | 21.9% | 1.097 |
@@ -24,7 +24,7 @@ Errors refer only to supported targets. This is an internal held-out split of
 one public export, not an independent experimental cohort or validation of
 stereospecific H predictions. A dash means no supported held-out target or no
 held-out data; it is not a successful accuracy estimate. RMSE, denominators and
-per-radius results are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.0.3/nmr_predicator_nmrshiftdb2/data/provenance.json). The shipped index then uses
+per-radius results are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.0.5/nmr_predicator_nmrshiftdb2/data/provenance.json). The shipped index then uses
 the full accepted subset, including exact-stereostructure references. Coverage of an individual
 molecule may be lower or higher than this table.
 

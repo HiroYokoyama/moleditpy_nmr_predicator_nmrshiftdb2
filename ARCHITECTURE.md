@@ -18,6 +18,9 @@ Each local search key describes the neighborhood of a target carbon within
 two, three or four bonds. The description includes atomic number, full-graph
 heavy-atom degree, attached-hydrogen count, aromaticity, formal charge,
 tetrahedral configuration, bond order and double-bond stereochemistry.
+Two graph-equivalent groups at one end of a C=C whose other end carries two
+different groups are marked cis or trans, read from the coordinates, wherever
+the double bond is part of the fragment.
 Full-graph degree and hydrogen counts are retained at the fragment boundary.
 RDKit produces a rooted, canonical fragment representation with custom atom and
 bond symbols; its SHA-256 digest becomes the structure part of the lookup key.

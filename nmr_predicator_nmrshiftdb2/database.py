@@ -12,9 +12,9 @@ import math
 from pathlib import Path
 
 from rdkit import Chem
-from rdkit.Chem import rdCIPLabeler
+from rdkit.Chem import rdCIPLabeler, rdDepictor, rdMolTransforms
 
-ENCODER = "moleditpy-rdkit-stereo-fragment-v2"
+ENCODER = "moleditpy-rdkit-stereo-fragment-v3"
 RADII = (4, 3, 2)
 MIN_REFERENCES = 3
 SOLVENT = "CDCl3"
@@ -102,8 +102,80 @@ def heavy_graph(mol):
         atom.SetIsotope(0)
     heavy = Chem.RemoveHs(copy)
     Chem.AssignStereochemistry(heavy, cleanIt=True, force=True)
+    _mark_sides(heavy)
     mapping = {a.GetIntProp("_nmr_original_index"): a.GetIdx() for a in heavy.GetAtoms()}
     return heavy, mapping
+
+
+def _side(atom):
+    return atom.GetIntProp("_nmr_side") if atom.HasProp("_nmr_side") else 0
+
+
+def _with_sides(heavy):
+    """Copy whose isotopes carry the cis/trans marks, for ranking and SMILES."""
+    copy = Chem.Mol(heavy)
+    for atom in copy.GetAtoms():
+        atom.SetIsotope(_side(atom))
+    return copy
+
+
+def _cip_ranks(heavy):
+    copy = Chem.Mol(heavy)
+    Chem.AssignStereochemistry(copy, cleanIt=True, force=True, flagPossibleStereoCenters=True)
+    return [int(a.GetProp("_CIPRank")) if a.HasProp("_CIPRank") else 0 for a in copy.GetAtoms()]
+
+
+def _mark_sides(heavy):
+    """Tell apart two equal groups that sit cis and trans on a C=C.
+
+    The methyls of (CH3)2C=CHR are the same in the graph but have different
+    shifts. ``_nmr_side`` is 1 for the group cis to the substituent (the one of
+    higher CIP rank) at the other end, 2 for the trans one, 3 when the
+    coordinates do not tell. Without coordinates either group may be the cis one.
+    """
+    ends = []
+    for bond in heavy.GetBonds():
+        atoms = bond.GetBeginAtom(), bond.GetEndAtom()
+        if bond.GetBondTypeAsDouble() != 2.0 or any(a.GetAtomicNum() != 6 for a in atoms):
+            continue
+        for near, far in (atoms, atoms[::-1]):
+            pair = [n.GetIdx() for n in near.GetNeighbors() if n.GetIdx() != far.GetIdx()]
+            there = [n.GetIdx() for n in far.GetNeighbors() if n.GetIdx() != near.GetIdx()]
+            if len(pair) == 2 and there and len(there) + far.GetTotalNumHs() == 2:
+                ends.append((near.GetIdx(), pair, far.GetIdx(), there))
+    priority = conformer = None
+    # A mark can make the groups at another double bond different, so repeat.
+    while ends:
+        ranks = list(Chem.CanonicalRankAtoms(_with_sides(heavy), breakTies=False))
+        waiting, marks = [], {}
+        for near, pair, far, there in ends:
+            if ranks[pair[0]] != ranks[pair[1]]:
+                continue
+            if len(there) == 2 and ranks[there[0]] == ranks[there[1]]:
+                waiting.append((near, pair, far, there))
+                continue
+            if conformer is None:
+                priority, placed = _cip_ranks(heavy), Chem.Mol(heavy)
+                if not placed.GetNumConformers():
+                    rdDepictor.Compute2DCoords(placed)
+                conformer = placed.GetConformer()
+            reference = max(there, key=priority.__getitem__)
+            try:
+                angles = [abs(rdMolTransforms.GetDihedralDeg(conformer, i, near, far, reference))
+                          for i in pair]
+            except ValueError:  # two atoms at one place
+                angles = [math.nan, math.nan]
+            if (len({priority[i] for i in there}) != len(there)
+                    or not (min(angles) < 90 < max(angles))):
+                marks.update(dict.fromkeys(pair, 3))
+            else:
+                marks[pair[angles.index(min(angles))]] = 1
+                marks[pair[angles.index(max(angles))]] = 2
+        if not marks:
+            break
+        for idx, side in marks.items():
+            heavy.GetAtomWithIdx(idx).SetIntProp("_nmr_side", side)
+        ends = waiting
 
 
 def _stereo_symbols(heavy):
@@ -146,15 +218,32 @@ def stereo_forms(heavy):
                     atom.ClearProp("_CIPCode")
         Chem.AssignStereochemistry(graph, cleanIt=True, force=True)
         symbols, bonds = _stereo_symbols(graph)
-        identity = Chem.MolToSmiles(graph, canonical=True, isomericSmiles=True)
-        ranks = list(Chem.CanonicalRankAtoms(graph, breakTies=False, includeChirality=True))
+        marked = _with_sides(graph)
+        identity = Chem.MolToSmiles(marked, canonical=True, isomericSmiles=True)
+        ranks = list(Chem.CanonicalRankAtoms(marked, breakTies=False, includeChirality=True))
         forms.append((graph, symbols, bonds, identity, ranks))
     return forms
+
+
+def _sided_symbols(graph, symbols, atoms):
+    """Add the cis/trans marks whose C=C lies inside the fragment."""
+    inside, symbols = set(atoms), list(symbols)
+    for idx in atoms:
+        atom = graph.GetAtomWithIdx(idx)
+        side = {0: "", 1: ";cis", 2: ";trans"}.get(_side(atom), ";side?")
+        if side and any(
+            bond.GetBondTypeAsDouble() == 2.0 and bond.GetOtherAtomIdx(near.GetIdx()) in inside - {idx}
+            for near in atom.GetNeighbors() if near.GetIdx() in inside
+            for bond in near.GetBonds() if bond.GetOtherAtom(near).GetAtomicNum() == 6
+        ):
+            symbols[idx] = symbols[idx][:-1] + side + "]"
+    return symbols
 
 
 def _fragment_code(center, atoms, forms):
     codes = []
     for graph, symbols, bonds, _, _ in forms:
+        symbols = _sided_symbols(graph, symbols, atoms)
         codes.append(Chem.MolFragmentToSmiles(
             graph, atomsToUse=atoms, atomSymbols=symbols, bondSymbols=bonds,
             rootedAtAtom=center, canonical=True, isomericSmiles=False,

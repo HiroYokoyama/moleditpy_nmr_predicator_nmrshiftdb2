@@ -32,7 +32,7 @@ PTABLE = Chem.GetPeriodicTable()
 
 # --- Metadata (Plugin Development Manual Section 2) ---
 PLUGIN_NAME = "NMR Predictor (nmrshiftdb2)"
-PLUGIN_VERSION = "4.0.4"
+PLUGIN_VERSION = "4.0.5"
 PLUGIN_LICENSE = "GPL-3.0-only"
 PLUGIN_AUTHOR = "HiroYokoyama"
 PLUGIN_DESCRIPTION = "Estimate 1H and 13C NMR shifts from local solvent-filtered reference data using Python and RDKit."
@@ -565,8 +565,7 @@ class ResultDialog(QDialog):
         target_ppm = target_item["ppm"]
 
         # Find all atoms with the same PPM (multiplicity)
-        # Using a small tolerance for floating point comparison if needed,
-        # but reference group values are identical for equivalent atoms.
+        # Equivalent atoms share one value, but different sites can have it too.
         matching_atoms = [
             item for item in self.data if abs(item["ppm"] - target_ppm) < 1e-4
         ]
@@ -650,7 +649,7 @@ class ResultDialog(QDialog):
             if persistent:
                 if is_multi:
                     self.status_label.setText(
-                        f"Selected Equiv Peak: {len(matching_atoms)} atoms at {target_ppm:.2f} ppm"
+                        f"Selected {len(matching_atoms)} atoms at this shift: {target_ppm:.2f} ppm"
                         f"{describe_multiplet(target_item)}"
                     )
                 else:
@@ -922,7 +921,7 @@ def run_prediction(context):
         return
 
     # 1. Select Nucleus
-    nucleus, solvent, ok = ask_conditions(mw)
+    nucleus, solvent, ok = ask_conditions(mw, drawing_differs(mw, mol))
     if not ok:
         return
 
@@ -982,7 +981,26 @@ def run_prediction(context):
     worker.start()
 
 
-def ask_conditions(parent):
+def drawing_differs(mw, mol):
+    """True if the 2D drawing is another compound than the 3D ``mol``.
+
+    Atoms, bonds and charges only; an empty drawing never differs.
+    """
+    data = getattr(getattr(mw, "state_manager", None), "data", None)
+    if not getattr(data, "atoms", None):
+        return False
+    drawn = data.to_rdkit_mol()
+    if not isinstance(drawn, Chem.Mol):
+        return False
+    try:
+        return len({
+            Chem.MolToSmiles(Chem.RemoveHs(m), isomericSmiles=False) for m in (drawn, mol)
+        }) > 1
+    except (ValueError, RuntimeError):
+        return True
+
+
+def ask_conditions(parent, drawing_changed=False):
     """Choose nucleus and an explicitly filtered reference solvent."""
     dialog = QDialog(parent)
     dialog.setWindowTitle("NMR Prediction Conditions")
@@ -1002,6 +1020,15 @@ def ask_conditions(parent):
     note = QLabel("Only the selected solvent is searched. Reference coverage varies by solvent.")
     note.setWordWrap(True)
     layout.addWidget(note)
+
+    if drawing_changed:
+        warning = QLabel(
+            "<b>The 2D drawing is a different structure.</b> The 3D structure is "
+            "predicted; convert the drawing to 3D first to predict the drawing."
+        )
+        warning.setWordWrap(True)
+        warning.setStyleSheet("color: #c0392b;")
+        layout.addWidget(warning)
 
     btn = QPushButton("Predict")
     btn.clicked.connect(dialog.accept)
