@@ -20,7 +20,16 @@ heavy-atom degree, attached-hydrogen count, aromaticity, formal charge,
 tetrahedral configuration, bond order and double-bond stereochemistry.
 Two graph-equivalent groups at one end of a C=C whose other end carries two
 different groups are marked cis or trans, read from the coordinates, wherever
-the double bond is part of the fragment.
+the double bond is part of the fragment. The two equal groups on the N of a
+tertiary amide or thioamide are marked by their position to the O or S, and those
+on the C of a C=N by the substituent on its N. Carbamates, ureas and N-acyl
+heteroarenes are left out, because they rotate too fast to show two signals.
+The source spectra often assign the two groups of an amide or C=N arbitrarily.
+The carbon cis to the O, or to the substituent on N, is at higher field, so
+`scripts/build_reference.py` exchanges the two groups of a record whose 13C
+assignment says otherwise (the count is `reversed_cis_trans_assignments` in
+`provenance.json`). For these atoms a second key without the mark is searched
+last, at the same radii, so that no site loses its reference.
 Full-graph degree and hydrogen counts are retained at the fragment boundary.
 RDKit produces a rooted, canonical fragment representation with custom atom and
 bond symbols; its SHA-256 digest becomes the structure part of the lookup key.

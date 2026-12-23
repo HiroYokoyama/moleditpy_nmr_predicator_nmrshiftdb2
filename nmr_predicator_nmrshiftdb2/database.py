@@ -14,7 +14,7 @@ from pathlib import Path
 from rdkit import Chem
 from rdkit.Chem import rdCIPLabeler, rdDepictor, rdMolTransforms
 
-ENCODER = "moleditpy-rdkit-stereo-fragment-v3"
+ENCODER = "moleditpy-rdkit-stereo-fragment-v4"
 RADII = (4, 3, 2)
 MIN_REFERENCES = 3
 SOLVENT = "CDCl3"
@@ -125,24 +125,63 @@ def _cip_ranks(heavy):
     return [int(a.GetProp("_CIPRank")) if a.HasProp("_CIPRank") else 0 for a in copy.GetAtoms()]
 
 
+def _amide_oxygen(near, far):
+    """The O or S of an amide or thioamide seen from its N, or None.
+
+    Carbamates, ureas and N-acylated aromatic rings turn too fast at room
+    temperature to show two signals.
+    """
+    if (near.GetAtomicNum() != 7 or near.GetIsAromatic() or near.GetDegree() != 3
+            or near.GetTotalNumHs() or far.GetAtomicNum() != 6):
+        return None
+    others = [n for n in far.GetNeighbors() if n.GetIdx() != near.GetIdx()]
+    double = [n for n in others if n.GetAtomicNum() in {8, 16}
+              and far.GetOwningMol().GetBondBetweenAtoms(far.GetIdx(), n.GetIdx())
+              .GetBondTypeAsDouble() == 2.0]
+    if (len(double) != 1 or len(others) + far.GetTotalNumHs() != 2
+            or any(n.GetAtomicNum() != 6 for n in others if n.GetIdx() != double[0].GetIdx())):
+        return None
+    return double[0]
+
+
+def _far_substituents(bond, near, far):
+    """Atoms at *far* that tell cis from trans at *near*; empty if none do.
+
+    Covers C=C, the carbon of C=N, and the nitrogen of an amide.
+    """
+    if near.GetAtomicNum() == 7:
+        oxygen = _amide_oxygen(near, far)
+        return [oxygen.GetIdx()] if oxygen is not None else []
+    if bond.GetBondTypeAsDouble() != 2.0 or near.GetAtomicNum() != 6:
+        return []
+    there = [n.GetIdx() for n in far.GetNeighbors() if n.GetIdx() != near.GetIdx()]
+    if far.GetAtomicNum() == 7:
+        return there if len(there) == 1 else []
+    if far.GetAtomicNum() == 6 and len(there) + far.GetTotalNumHs() == 2:
+        return there
+    return []
+
+
 def _mark_sides(heavy):
-    """Tell apart two equal groups that sit cis and trans on a C=C.
+    """Tell apart two equal groups that sit cis and trans on a C=C, C=N or amide.
 
     The methyls of (CH3)2C=CHR are the same in the graph but have different
-    shifts. ``_nmr_side`` is 1 for the group cis to the substituent (the one of
-    higher CIP rank) at the other end, 2 for the trans one, 3 when the
-    coordinates do not tell. Without coordinates either group may be the cis one.
+    shifts, as have those of (CH3)2C=NOH and HC(=O)N(CH3)2. ``_nmr_side`` is 1
+    for the group cis to the substituent (the one of higher CIP rank; the O or S
+    of an amide) at the other end, 2 for the trans one, 3 when the coordinates
+    do not tell. Without coordinates either group may be the cis one.
     """
     ends = []
     for bond in heavy.GetBonds():
         atoms = bond.GetBeginAtom(), bond.GetEndAtom()
-        if bond.GetBondTypeAsDouble() != 2.0 or any(a.GetAtomicNum() != 6 for a in atoms):
-            continue
         for near, far in (atoms, atoms[::-1]):
-            pair = [n.GetIdx() for n in near.GetNeighbors() if n.GetIdx() != far.GetIdx()]
-            there = [n.GetIdx() for n in far.GetNeighbors() if n.GetIdx() != near.GetIdx()]
-            if len(pair) == 2 and there and len(there) + far.GetTotalNumHs() == 2:
-                ends.append((near.GetIdx(), pair, far.GetIdx(), there))
+            pair = [n for n in near.GetNeighbors() if n.GetIdx() != far.GetIdx()]
+            if len(pair) != 2 or (near.GetAtomicNum() == 7 and any(
+                    n.GetAtomicNum() != 6 or n.GetIsAromatic() for n in pair)):
+                continue
+            there = _far_substituents(bond, near, far)
+            if there:
+                ends.append((near.GetIdx(), [n.GetIdx() for n in pair], far.GetIdx(), there))
     priority = conformer = None
     # A mark can make the groups at another double bond different, so repeat.
     while ends:
@@ -225,25 +264,30 @@ def stereo_forms(heavy):
     return forms
 
 
-def _sided_symbols(graph, symbols, atoms):
-    """Add the cis/trans marks whose C=C lies inside the fragment."""
+def _sided_symbols(graph, symbols, atoms, nitrogen=True):
+    """Add the cis/trans marks whose C=C, C=N or amide bond lies inside the fragment.
+
+    Without *nitrogen* only those of a C=C are added.
+    """
     inside, symbols = set(atoms), list(symbols)
     for idx in atoms:
         atom = graph.GetAtomWithIdx(idx)
         side = {0: "", 1: ";cis", 2: ";trans"}.get(_side(atom), ";side?")
         if side and any(
-            bond.GetBondTypeAsDouble() == 2.0 and bond.GetOtherAtomIdx(near.GetIdx()) in inside - {idx}
+            bond.GetOtherAtomIdx(near.GetIdx()) in inside - {idx}
+            and _far_substituents(bond, near, bond.GetOtherAtom(near))
+            and (nitrogen or 7 not in (near.GetAtomicNum(), bond.GetOtherAtom(near).GetAtomicNum()))
             for near in atom.GetNeighbors() if near.GetIdx() in inside
-            for bond in near.GetBonds() if bond.GetOtherAtom(near).GetAtomicNum() == 6
+            for bond in near.GetBonds()
         ):
             symbols[idx] = symbols[idx][:-1] + side + "]"
     return symbols
 
 
-def _fragment_code(center, atoms, forms):
+def _fragment_code(center, atoms, forms, nitrogen=True):
     codes = []
     for graph, symbols, bonds, _, _ in forms:
-        symbols = _sided_symbols(graph, symbols, atoms)
+        symbols = _sided_symbols(graph, symbols, atoms, nitrogen)
         codes.append(Chem.MolFragmentToSmiles(
             graph, atomsToUse=atoms, atomSymbols=symbols, bondSymbols=bonds,
             rootedAtAtom=center, canonical=True, isomericSmiles=False,
@@ -263,6 +307,9 @@ def environment_keys(heavy, center, forms=None):
     Preserve full boundary degree/H counts, CIP tetrahedral configurations and
     E/Z double-bond descriptors. Bond geometry is explicit even at a truncated
     fragment boundary. Attached-H assignments remain group medians.
+
+    Negative radii hold the same fragments with the two sides of an amide or C=N
+    pooled, for sites where one side alone has too few references.
     """
     shells = {center}
     frontier = {center}
@@ -274,15 +321,18 @@ def environment_keys(heavy, center, forms=None):
         if radius not in RADII:
             continue
         keys[radius] = _fragment_code(center, sorted(shells), forms)
+        pooled = _fragment_code(center, sorted(shells), forms, nitrogen=False)
+        if pooled != keys[radius]:
+            keys[-radius] = pooled
     return keys
 
 
 def index_key(nucleus, radius, code, solvent=SOLVENT):
-    return f"{solvent}|{nucleus}:{radius}:{code}"
+    return f"{solvent}|{nucleus}:{abs(radius)}:{code}"
 
 
 def find_reference(index, nucleus, keys, solvent=SOLVENT):
-    for radius in (0, *RADII):
+    for radius in (0, *RADII, *(-r for r in RADII)):
         if radius not in keys:
             continue
         value = index.get(index_key(nucleus, radius, keys[radius], solvent))
@@ -291,7 +341,7 @@ def find_reference(index, nucleus, keys, solvent=SOLVENT):
             if not all(math.isfinite(v) for v in [mean, low, high]) or not low <= mean <= high:
                 raise ValueError("Reference index contains invalid shift values.")
             return {"ppm": mean, "min": low, "max": high,
-                    "references": count, "radius": radius,
+                    "references": count, "radius": abs(radius),
                     "method": "exact_stereostructure" if radius == 0 else "local_environment"}
     return None
 

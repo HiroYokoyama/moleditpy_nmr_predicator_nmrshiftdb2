@@ -103,6 +103,57 @@ def test_bundled_references_tell_prenyl_methyls_apart():
         assert ppm[idx] == pytest.approx(17.7 if _is_cis(mol, idx, 1, 3, 4) else 25.7, abs=0.4)
 
 
+@pytest.mark.parametrize("smiles, pair, near, far, reference, cis, trans", [
+    ("CN(C)C=O", (0, 2), 1, 3, 4, 31.0, 36.1),
+    ("CC(=O)N(C)C", (4, 5), 3, 1, 2, 34.8, 37.9),
+    ("O=CN1CCCCC1", (3, 7), 2, 1, 0, 40.4, 46.6),
+    ("CC(C)=NOC(=O)Nc1ccccc1", (0, 2), 1, 3, 4, 16.8, 21.8),
+])
+@pytest.mark.parametrize("seed", [1, 2])
+def test_sides_of_amides_and_imines_have_their_own_shifts(smiles, pair, near, far, reference, cis, trans, seed):
+    mol = _embedded(smiles, seed)
+    ppm = {row["idx"]: row["ppm"] for row in db.predict(mol, "13C")["data"]}
+    for idx in pair:
+        expected = cis if _is_cis(mol, idx, near, far, reference) else trans
+        assert ppm[idx] == pytest.approx(expected, abs=0.05)
+
+
+@pytest.mark.parametrize("smiles, pair", [
+    ("CN(C)C(=O)OC", (0, 2)), ("CN(C)C(=O)N(C)C", (0, 2)), ("CN(C)C(=O)Cl", (0, 2)),
+    ("O=C(C)n1cccc1", (4, 7)), ("CN(C)S(=O)(=O)C", (0, 2)), ("CC(C)=N", (0, 2)), ("CN(C)CC", (0, 2)),
+])
+def test_groups_that_turn_fast_share_a_key(smiles, pair):
+    mol = _embedded(smiles)
+    assert _coordinate_keys(mol, pair[0]) == _coordinate_keys(mol, pair[1])
+
+
+def test_one_side_with_too_few_references_uses_both_sides():
+    codes = _coordinate_keys(_embedded("CC(=O)N(CC)CC"), 4)
+    assert set(codes) == {0, 4, 3, 2, -4, -3, -2}
+    index = {db.index_key("13C", 2, codes[-2]): [41.0, 40.0, 43.0, 3]}
+    assert db.find_reference(index, "13C", codes)["ppm"] == 41.0
+    index[db.index_key("13C", 2, codes[2])] = [40.0, 40.0, 40.2, 3]
+    found = db.find_reference(index, "13C", codes)
+    assert (found["ppm"], found["radius"]) == (40.0, 2)
+    index[db.index_key("13C", 2, codes[2])] = [40.0, 40.0, 40.2, 2]
+    assert db.find_reference(index, "13C", codes)["ppm"] == 41.0
+
+
+def test_reversed_amide_assignment_is_turned_round():
+    """Records name the two methyls either way; the one cis to O has the lower shift."""
+    mol = _embedded("CN(C)C=O")
+    heavy, _ = db.heavy_graph(db.prepare_molecule(mol))
+    cis, trans = (0, 2) if _is_cis(mol, 0, 1, 3, 4) else (2, 0)
+    assert builder.reversed_sides(heavy, {cis: 31.0, trans: 36.0}) == ()
+    assert builder.reversed_sides(heavy, {cis: 36.0}) == ()
+    assert builder.reversed_sides(heavy, {cis: 36.0, trans: 31.0}) == ((cis, trans),)
+    turned = builder.exchange_sides(heavy, ((cis, trans),))
+    assert db.environment_keys(turned, cis) == db.environment_keys(heavy, trans)
+    assert db.environment_keys(turned, trans) == db.environment_keys(heavy, cis)
+    prenyl, _ = db.heavy_graph(db.prepare_molecule(_embedded("CC(C)=CC")))
+    assert builder.reversed_sides(prenyl, {0: 17.0, 2: 25.0}) == builder.reversed_sides(prenyl, {0: 25.0, 2: 17.0}) == ()
+
+
 @pytest.mark.parametrize("drawn, differs", [("OCC", False), ("CCN", True), (None, False)])
 def test_edited_drawing_is_reported_before_the_prediction(drawn, differs):
     data = SimpleNamespace(atoms={0: {}} if drawn else {}, to_rdkit_mol=lambda: Chem.MolFromSmiles(drawn))

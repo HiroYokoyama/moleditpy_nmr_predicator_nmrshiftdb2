@@ -42,7 +42,10 @@ reference data and its license.
   Unspecified configurations stay separate from specified ones within the
   matched environment. Two equal groups at one end of a C=C, such as the methyls
   of (CH3)2C=CHR, are matched as cis or trans; some source spectra assign them the
-  other way round, which widens their reference range. A 3D conformer can supply missing stereochemical tags;
+  other way round, which widens their reference range. The two equal groups on the
+  nitrogen of a tertiary amide or thioamide, and those on the carbon of a C=N, are
+  matched the same way, such as the methyls of DMF. Where one side alone has too few
+  references, both get the value of the two sides together, as before. A 3D conformer can supply missing stereochemical tags;
   existing specified tags are retained. Enantiomers share references in the
   supported achiral solvents, while diastereomers remain distinct. Local matches
   only account for stereochemistry within their matched neighborhood.
@@ -67,7 +70,7 @@ sites and the reported reference ranges/counts explicitly when assigning peaks.
 
 ## Validation and examples
 
-[Validation and benchmarks](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.0.5/docs/VALIDATION.md) contains the held-out error and
+[Validation and benchmarks](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.0/docs/VALIDATION.md) contains the held-out error and
 coverage tables, representative-molecule regression checks, result screenshots,
 and reproducible timing measurements. Errors are measured only for supported
 targets; reference coverage depends on the molecule and selected solvent.
