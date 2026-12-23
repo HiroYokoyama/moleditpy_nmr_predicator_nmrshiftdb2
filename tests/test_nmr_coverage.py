@@ -217,6 +217,7 @@ def test_on_table_click_triggers_highlight():
 def test_highlight_atom_multi_peak():
     dialog, mw, context = _make_dialog()
     dialog.highlight_atom(0, persistent=True)  # idx 0 -> ppm 1.2 shared by 2 atoms
+    assert "2 atoms at this shift" in dialog.status_label.setText.call_args[0][0]
     assert len(dialog._highlight_actors) == 2
     assert len(dialog._label_actors) == 2
 

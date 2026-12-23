@@ -25,10 +25,10 @@
   "data_license": "nmrshiftdb2 Database License",
   "data_license_url": "https://nmrshiftdb.nmr.uni-koeln.de/nmrshiftdbhtml/nmrshiftdb2datalicense.txt",
   "database_rights": "Database rights retained by the nmrshiftdb2 contributors.",
-  "encoder": "moleditpy-rdkit-stereo-fragment-v2",
-  "entries": 44878,
+  "encoder": "moleditpy-rdkit-stereo-fragment-v3",
+  "entries": 45074,
   "exact_connectivity_minimum_molecules": 1,
-  "index_sha256": "2a4d36a0bf41bd5f85a574abd28bd12f14914aeacdbf7d07599afb0cbc963108",
+  "index_sha256": "4192e36a9b5aba3dfa1740001bd49c8a5bfe28453c3529afc9b95f9101e589f3",
   "minimum_independent_molecules": 3,
   "rdkit_version": "2026.03.6",
   "solvents": [
@@ -49,16 +49,16 @@
   "validation": {
     "Acetone-d6": {
       "13C": {
-        "coverage": 0.16923076923076924,
-        "mae_ppm": 1.8220779220779233,
-        "predicted": 77,
+        "coverage": 0.17105263157894737,
+        "mae_ppm": 1.804166666666668,
+        "predicted": 78,
         "radius_counts": {
           "2": 50,
-          "3": 21,
+          "3": 22,
           "4": 6
         },
-        "rmse_ppm": 3.0610465276038923,
-        "targets": 455
+        "rmse_ppm": 3.0417760605547715,
+        "targets": 456
       },
       "1H": {
         "coverage": 0.0,
@@ -129,19 +129,19 @@
     },
     "CD3OD": {
       "13C": {
-        "coverage": 0.3650586701434159,
-        "mae_ppm": 1.6038571428571426,
-        "predicted": 280,
+        "coverage": 0.36671001300390116,
+        "mae_ppm": 1.594609929078014,
+        "predicted": 282,
         "radius_counts": {
           "2": 125,
-          "3": 95,
-          "4": 60
+          "3": 96,
+          "4": 61
         },
-        "rmse_ppm": 2.925130369500037,
-        "targets": 767
+        "rmse_ppm": 2.9149063887746283,
+        "targets": 769
       },
       "1H": {
-        "coverage": 0.1411764705882353,
+        "coverage": 0.13953488372093023,
         "mae_ppm": 0.13374999999999995,
         "predicted": 12,
         "radius_counts": {
@@ -149,21 +149,21 @@
           "3": 2
         },
         "rmse_ppm": 0.18456593221213213,
-        "targets": 85
+        "targets": 86
       }
     },
     "CDCl3": {
       "13C": {
-        "coverage": 0.4128051818634778,
-        "mae_ppm": 1.6730295534097765,
-        "predicted": 1657,
+        "coverage": 0.4147007698038242,
+        "mae_ppm": 1.7028275419161674,
+        "predicted": 1670,
         "radius_counts": {
-          "2": 914,
-          "3": 374,
-          "4": 369
+          "2": 915,
+          "3": 379,
+          "4": 376
         },
-        "rmse_ppm": 2.904131844900853,
-        "targets": 4014
+        "rmse_ppm": 2.943466429809441,
+        "targets": 4027
       },
       "1H": {
         "coverage": 0.46309963099630996,
