@@ -64,6 +64,35 @@ def assigned_shifts(text, mol, nucleus):
     return {key: statistics.median(values) for key, values in result.items()}
 
 
+def reversed_sides(heavy, shifts):
+    """Pairs at an amide N or C=N that a 13C assignment names the wrong way round.
+
+    The carbon cis to the O of an amide, or to the substituent on the N of C=N, is
+    at higher field (lower ppm). Many records assign such a pair arbitrarily, which
+    would mix the two shifts in the index. *shifts* are keyed by heavy-atom index.
+    """
+    pairs = []
+    for bond in heavy.GetBonds():
+        atoms = bond.GetBeginAtom(), bond.GetEndAtom()
+        for near, far in (atoms, atoms[::-1]):
+            if 7 not in (near.GetAtomicNum(), far.GetAtomicNum()) or not db._far_substituents(bond, near, far):
+                continue
+            sides = {db._side(n): n.GetIdx() for n in near.GetNeighbors() if n.GetIdx() != far.GetIdx()}
+            if set(sides) == {1, 2} and all(i in shifts for i in sides.values()):
+                if shifts[sides[1]] > shifts[sides[2]]:
+                    pairs.append((sides[1], sides[2]))
+    return tuple(pairs)
+
+
+def exchange_sides(heavy, pairs):
+    """Copy of the graph with the cis/trans marks of the pairs exchanged."""
+    result = Chem.Mol(heavy)
+    for cis, trans in pairs:
+        result.GetAtomWithIdx(cis).SetIntProp("_nmr_side", 2)
+        result.GetAtomWithIdx(trans).SetIntProp("_nmr_side", 1)
+    return result
+
+
 def read_observations(source, audit):
     observations = defaultdict(list)
     supplier = Chem.SDMolSupplier(str(source), sanitize=False, removeHs=False)
@@ -89,8 +118,8 @@ def read_observations(source, audit):
         calculated = set()
         for field in CALCULATION_FIELDS:
             calculated.update(indexed_values(properties.get(field, "")))
-        codes = {}
-        forms = None
+        codes, graphs = {}, {(): (heavy, None)}
+        accepted = []
         for name, value in properties.items():
             match = re.fullmatch(r"Spectrum (1H|13C) (\d+)", name)
             if not match:
@@ -119,12 +148,21 @@ def read_observations(source, audit):
                 continue
             audit["accepted_spectra"] += 1
             audit["accepted_solvent:" + solvent] += 1
-            for parent, ppm in shifts.items():
-                center = mapping[parent]
-                if center not in codes:
-                    forms = db.stereo_forms(heavy) if forms is None else forms
-                    codes[center] = db.environment_keys(heavy, center, forms)
-                keys = tuple((r, codes[center][r]) for r in (0, *db.RADII))
+            shifts = {mapping[parent]: ppm for parent, ppm in shifts.items()}
+            accepted.append((nucleus, solvent, shifts))
+        turned = {i: reversed_sides(heavy, s) for i, (n, _, s) in enumerate(accepted) if n == "13C"}
+        for i, (nucleus, solvent, shifts) in enumerate(accepted):
+            # A 1H assignment follows the 13C assignment of the same record.
+            pairs = turned.get(i, next(iter(turned.values()), ()))
+            audit["reversed_cis_trans_assignments"] += len(pairs) if nucleus == "13C" else 0
+            for center, ppm in shifts.items():
+                if (pairs, center) not in codes:
+                    graph, forms = graphs.get(pairs, (None, None))
+                    graph = exchange_sides(heavy, pairs) if graph is None else graph
+                    forms = db.stereo_forms(graph) if forms is None else forms
+                    graphs[pairs] = graph, forms
+                    codes[pairs, center] = db.environment_keys(graph, center, forms)
+                keys = tuple(sorted(codes[pairs, center].items()))
                 observations[(group, solvent, nucleus, keys)].append(ppm)
         if (row + 1) % 10000 == 0:
             print(f"Read {row + 1} records; {len(observations)} grouped sites", file=sys.stderr, flush=True)

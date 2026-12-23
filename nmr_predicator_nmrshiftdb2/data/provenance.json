@@ -18,17 +18,18 @@
     "rejected_chemistry": 8732,
     "rejected_other_or_missing_solvent": 40989,
     "rejected_parse": 158,
-    "rejected_temperature": 1540
+    "rejected_temperature": 1540,
+    "reversed_cis_trans_assignments": 10
   },
   "conditions": "solvent-specific; reported 273-323 K or unreported temperature; E/Z and tetrahedral stereo; enantiomers pooled in achiral solvents; carbon-bound H group medians",
   "connectivity_groups": 3152,
   "data_license": "nmrshiftdb2 Database License",
   "data_license_url": "https://nmrshiftdb.nmr.uni-koeln.de/nmrshiftdbhtml/nmrshiftdb2datalicense.txt",
   "database_rights": "Database rights retained by the nmrshiftdb2 contributors.",
-  "encoder": "moleditpy-rdkit-stereo-fragment-v3",
-  "entries": 45074,
+  "encoder": "moleditpy-rdkit-stereo-fragment-v4",
+  "entries": 45119,
   "exact_connectivity_minimum_molecules": 1,
-  "index_sha256": "4192e36a9b5aba3dfa1740001bd49c8a5bfe28453c3529afc9b95f9101e589f3",
+  "index_sha256": "f88612d4ca23bf65444f1396225155b0c66e336009f3a44d8182e14e1a8ebeaf",
   "minimum_independent_molecules": 3,
   "rdkit_version": "2026.03.6",
   "solvents": [
@@ -154,16 +155,16 @@
     },
     "CDCl3": {
       "13C": {
-        "coverage": 0.4147007698038242,
-        "mae_ppm": 1.7028275419161674,
-        "predicted": 1670,
+        "coverage": 0.4155940594059406,
+        "mae_ppm": 1.7054364175104226,
+        "predicted": 1679,
         "radius_counts": {
-          "2": 915,
-          "3": 379,
+          "2": 923,
+          "3": 380,
           "4": 376
         },
-        "rmse_ppm": 2.943466429809441,
-        "targets": 4027
+        "rmse_ppm": 2.942730728888249,
+        "targets": 4040
       },
       "1H": {
         "coverage": 0.46309963099630996,
