@@ -70,7 +70,7 @@ sites and the reported reference ranges/counts explicitly when assigning peaks.
 
 ## Validation and examples
 
-[Validation and benchmarks](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.0/docs/VALIDATION.md) contains the held-out error and
+[Validation and benchmarks](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.1/docs/VALIDATION.md) contains the held-out error and
 coverage tables, representative-molecule regression checks, result screenshots,
 and reproducible timing measurements. Errors are measured only for supported
 targets; reference coverage depends on the molecule and selected solvent.

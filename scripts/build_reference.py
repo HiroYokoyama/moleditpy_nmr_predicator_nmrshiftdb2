@@ -133,7 +133,8 @@ def read_observations(source, audit):
                 audit["rejected_other_or_missing_solvent"] += 1
                 continue
             temperature = temperatures.get(spectrum)
-            if temperature:
+            # The export writes the word "Unreported" for most spectra.
+            if temperature and temperature != "Unreported":
                 try:
                     in_range = 273 <= float(temperature) <= 323
                 except ValueError:

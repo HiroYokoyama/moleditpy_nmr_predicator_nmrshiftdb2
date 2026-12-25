@@ -219,6 +219,21 @@ def test_reference_build_is_reproducible_from_assigned_source(tmp_path, monkeypa
     assert all(value[2] < 250 for value in entries.values())
 
 
+@pytest.mark.parametrize("temperature, accepted", [
+    ("0:298", 1), ("0:Unreported", 1), ("0:350", 0), ("0:unclear", 0)])
+def test_unreported_temperature_is_kept(tmp_path, temperature, accepted):
+    source = tmp_path / "source.sd"
+    mol = Chem.MolFromSmiles("CCO")
+    mol.SetProp("Solvent", "0:Chloroform-D1 (CDCl3)")
+    mol.SetProp("Temperature [K]", temperature)
+    mol.SetProp("Spectrum 13C 0", "15;0;0|")
+    with Chem.SDWriter(str(source)) as writer:
+        writer.write(mol)
+    audit = builder.Counter()
+    builder.read_observations(source, audit)
+    assert audit["accepted_spectra"] == accepted
+
+
 def test_plugin_zip_includes_regeneration_source_and_no_binaries(tmp_path):
     import shutil
     from zipfile import ZipFile

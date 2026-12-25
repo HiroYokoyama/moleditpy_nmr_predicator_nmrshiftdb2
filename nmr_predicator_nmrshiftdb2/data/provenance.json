@@ -1,35 +1,35 @@
 {
   "attribution": "Contains information from nmrshiftdb2 (www.nmrshiftdb.org), which is made available here under the nmrshiftdb2 Database License.",
   "audit": {
-    "accepted_solvent:Acetone-d6": 116,
-    "accepted_solvent:C6D6": 88,
-    "accepted_solvent:CCl4": 63,
-    "accepted_solvent:CD3CN": 21,
-    "accepted_solvent:CD3OD": 251,
-    "accepted_solvent:CDCl3": 2494,
-    "accepted_solvent:D2O": 824,
-    "accepted_solvent:DMSO-d6": 407,
-    "accepted_solvent:Pyridine-d5": 62,
+    "accepted_solvent:Acetone-d6": 207,
+    "accepted_solvent:C6D6": 98,
+    "accepted_solvent:CCl4": 109,
+    "accepted_solvent:CD3CN": 35,
+    "accepted_solvent:CD3OD": 382,
+    "accepted_solvent:CDCl3": 3321,
+    "accepted_solvent:D2O": 834,
+    "accepted_solvent:DMSO-d6": 481,
+    "accepted_solvent:Pyridine-d5": 103,
     "accepted_solvent:THF-d8": 12,
-    "accepted_spectra": 4338,
+    "accepted_spectra": 5582,
     "records": 58187,
     "rejected_assignments": 1,
     "rejected_calculated_spectra": 8268,
     "rejected_chemistry": 8732,
     "rejected_other_or_missing_solvent": 40989,
     "rejected_parse": 158,
-    "rejected_temperature": 1540,
+    "rejected_temperature": 296,
     "reversed_cis_trans_assignments": 10
   },
   "conditions": "solvent-specific; reported 273-323 K or unreported temperature; E/Z and tetrahedral stereo; enantiomers pooled in achiral solvents; carbon-bound H group medians",
-  "connectivity_groups": 3152,
+  "connectivity_groups": 4080,
   "data_license": "nmrshiftdb2 Database License",
   "data_license_url": "https://nmrshiftdb.nmr.uni-koeln.de/nmrshiftdbhtml/nmrshiftdb2datalicense.txt",
   "database_rights": "Database rights retained by the nmrshiftdb2 contributors.",
   "encoder": "moleditpy-rdkit-stereo-fragment-v4",
-  "entries": 45119,
+  "entries": 67285,
   "exact_connectivity_minimum_molecules": 1,
-  "index_sha256": "f88612d4ca23bf65444f1396225155b0c66e336009f3a44d8182e14e1a8ebeaf",
+  "index_sha256": "ec9e6605fbf0f8cea9f530ff40cc3d1191c7fb70c57ac27880b1c53d14544730",
   "minimum_independent_molecules": 3,
   "rdkit_version": "2026.03.6",
   "solvents": [
@@ -50,34 +50,41 @@
   "validation": {
     "Acetone-d6": {
       "13C": {
-        "coverage": 0.17105263157894737,
-        "mae_ppm": 1.804166666666668,
-        "predicted": 78,
+        "coverage": 0.33903133903133903,
+        "mae_ppm": 1.95718487394958,
+        "predicted": 238,
         "radius_counts": {
-          "2": 50,
-          "3": 22,
-          "4": 6
+          "2": 120,
+          "3": 52,
+          "4": 66
         },
-        "rmse_ppm": 3.0417760605547715,
-        "targets": 456
+        "rmse_ppm": 3.4292911534493618,
+        "targets": 702
       },
       "1H": {
-        "coverage": 0.0,
-        "mae_ppm": null,
-        "predicted": 0,
-        "radius_counts": {},
-        "rmse_ppm": null,
-        "targets": 20
+        "coverage": 0.2608695652173913,
+        "mae_ppm": 0.1029166666666665,
+        "predicted": 12,
+        "radius_counts": {
+          "2": 7,
+          "3": 4,
+          "4": 1
+        },
+        "rmse_ppm": 0.13485331537143094,
+        "targets": 46
       }
     },
     "C6D6": {
       "13C": {
-        "coverage": 0.0,
-        "mae_ppm": null,
-        "predicted": 0,
-        "radius_counts": {},
-        "rmse_ppm": null,
-        "targets": 86
+        "coverage": 0.044444444444444446,
+        "mae_ppm": 0.8250000000000005,
+        "predicted": 6,
+        "radius_counts": {
+          "2": 3,
+          "3": 3
+        },
+        "rmse_ppm": 1.1107429945761562,
+        "targets": 135
       },
       "1H": {
         "coverage": 0.0,
@@ -91,33 +98,37 @@
     "CCl4": {
       "13C": {
         "coverage": 0.32,
-        "mae_ppm": 1.2656249999999962,
+        "mae_ppm": 1.2562499999999994,
         "predicted": 16,
         "radius_counts": {
           "2": 10,
           "3": 4,
           "4": 2
         },
-        "rmse_ppm": 1.778825103825553,
+        "rmse_ppm": 1.769710428290459,
         "targets": 50
       },
       "1H": {
-        "coverage": 0.0,
-        "mae_ppm": null,
-        "predicted": 0,
-        "radius_counts": {},
-        "rmse_ppm": null,
-        "targets": 2
+        "coverage": 0.1,
+        "mae_ppm": 0.30333333333333307,
+        "predicted": 3,
+        "radius_counts": {
+          "2": 3
+        },
+        "rmse_ppm": 0.3205724047179772,
+        "targets": 30
       }
     },
     "CD3CN": {
       "13C": {
-        "coverage": 0.0,
-        "mae_ppm": null,
-        "predicted": 0,
-        "radius_counts": {},
-        "rmse_ppm": null,
-        "targets": 30
+        "coverage": 0.014925373134328358,
+        "mae_ppm": 0.6999999999999993,
+        "predicted": 1,
+        "radius_counts": {
+          "2": 1
+        },
+        "rmse_ppm": 0.6999999999999993,
+        "targets": 67
       },
       "1H": {
         "coverage": 0.0,
@@ -125,75 +136,76 @@
         "predicted": 0,
         "radius_counts": {},
         "rmse_ppm": null,
-        "targets": 1
+        "targets": 35
       }
     },
     "CD3OD": {
       "13C": {
-        "coverage": 0.36671001300390116,
-        "mae_ppm": 1.594609929078014,
-        "predicted": 282,
+        "coverage": 0.35993860322333077,
+        "mae_ppm": 1.4037473347547975,
+        "predicted": 469,
         "radius_counts": {
-          "2": 125,
-          "3": 96,
-          "4": 61
+          "2": 208,
+          "3": 121,
+          "4": 140
         },
-        "rmse_ppm": 2.9149063887746283,
-        "targets": 769
+        "rmse_ppm": 2.450968350579768,
+        "targets": 1303
       },
       "1H": {
-        "coverage": 0.13953488372093023,
-        "mae_ppm": 0.13374999999999995,
-        "predicted": 12,
+        "coverage": 0.26136363636363635,
+        "mae_ppm": 0.10634057971014499,
+        "predicted": 69,
         "radius_counts": {
-          "2": 10,
-          "3": 2
+          "2": 29,
+          "3": 16,
+          "4": 24
         },
-        "rmse_ppm": 0.18456593221213213,
-        "targets": 86
+        "rmse_ppm": 0.1624252894031012,
+        "targets": 264
       }
     },
     "CDCl3": {
       "13C": {
-        "coverage": 0.4155940594059406,
-        "mae_ppm": 1.7054364175104226,
-        "predicted": 1679,
+        "coverage": 0.45477429098842087,
+        "mae_ppm": 1.6745229225092249,
+        "predicted": 2710,
         "radius_counts": {
-          "2": 923,
-          "3": 380,
-          "4": 376
+          "2": 1454,
+          "3": 640,
+          "4": 616
         },
-        "rmse_ppm": 2.942730728888249,
-        "targets": 4040
+        "rmse_ppm": 2.8943679186099773,
+        "targets": 5959
       },
       "1H": {
-        "coverage": 0.46309963099630996,
-        "mae_ppm": 0.16536258964143424,
-        "predicted": 251,
+        "coverage": 0.49609652235628104,
+        "mae_ppm": 0.12995984549356224,
+        "predicted": 699,
         "radius_counts": {
-          "2": 125,
-          "3": 62,
-          "4": 64
+          "2": 349,
+          "3": 149,
+          "4": 201
         },
-        "rmse_ppm": 0.3184803353477059,
-        "targets": 542
+        "rmse_ppm": 0.2537963084662442,
+        "targets": 1409
       }
     },
     "D2O": {
       "13C": {
-        "coverage": 0.344,
-        "mae_ppm": 4.597676829457363,
-        "predicted": 129,
+        "coverage": 0.33007334963325186,
+        "mae_ppm": 4.437585555555555,
+        "predicted": 135,
         "radius_counts": {
-          "2": 76,
+          "2": 82,
           "3": 30,
           "4": 23
         },
-        "rmse_ppm": 16.390975179506,
-        "targets": 375
+        "rmse_ppm": 16.03062390040977,
+        "targets": 409
       },
       "1H": {
-        "coverage": 0.5036496350364964,
+        "coverage": 0.4859154929577465,
         "mae_ppm": 0.20249214975845412,
         "predicted": 207,
         "radius_counts": {
@@ -202,54 +214,56 @@
           "4": 37
         },
         "rmse_ppm": 0.451028564933386,
-        "targets": 411
+        "targets": 426
       }
     },
     "DMSO-d6": {
       "13C": {
-        "coverage": 0.41955445544554454,
-        "mae_ppm": 1.8434379056047203,
-        "predicted": 339,
+        "coverage": 0.42303664921465967,
+        "mae_ppm": 1.9987325495049508,
+        "predicted": 404,
         "radius_counts": {
-          "2": 173,
-          "3": 95,
-          "4": 71
+          "2": 215,
+          "3": 106,
+          "4": 83
         },
-        "rmse_ppm": 3.0167648691023063,
-        "targets": 808
+        "rmse_ppm": 3.2707519804064815,
+        "targets": 955
       },
       "1H": {
-        "coverage": 0.2988505747126437,
-        "mae_ppm": 0.3610984615384616,
-        "predicted": 26,
+        "coverage": 0.29838709677419356,
+        "mae_ppm": 0.34027,
+        "predicted": 37,
         "radius_counts": {
-          "2": 23,
-          "3": 3
+          "2": 27,
+          "3": 10
         },
-        "rmse_ppm": 0.588624247964954,
-        "targets": 87
+        "rmse_ppm": 0.5266751823005821,
+        "targets": 124
       }
     },
     "Pyridine-d5": {
       "13C": {
-        "coverage": 0.21897810218978103,
-        "mae_ppm": 1.097416666666665,
-        "predicted": 60,
+        "coverage": 0.25792811839323465,
+        "mae_ppm": 1.094262295081966,
+        "predicted": 122,
         "radius_counts": {
-          "2": 39,
-          "3": 15,
-          "4": 6
+          "2": 73,
+          "3": 34,
+          "4": 15
         },
-        "rmse_ppm": 1.8073692898796303,
-        "targets": 274
+        "rmse_ppm": 2.403375358689128,
+        "targets": 473
       },
       "1H": {
-        "coverage": 0,
-        "mae_ppm": null,
-        "predicted": 0,
-        "radius_counts": {},
-        "rmse_ppm": null,
-        "targets": 0
+        "coverage": 0.09090909090909091,
+        "mae_ppm": 0.06500000000000039,
+        "predicted": 1,
+        "radius_counts": {
+          "2": 1
+        },
+        "rmse_ppm": 0.06500000000000039,
+        "targets": 11
       }
     },
     "THF-d8": {

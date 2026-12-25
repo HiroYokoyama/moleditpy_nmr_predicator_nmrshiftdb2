@@ -3,28 +3,28 @@
 [Back to the README](../README.md) · [Search architecture](../ARCHITECTURE.md)
 
 The pinned export contains 58,187 records. The accepted subset and exact counts
-are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.0/nmr_predicator_nmrshiftdb2/data/provenance.json). Validation holds out entire nonstereochemical
+are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.1/nmr_predicator_nmrshiftdb2/data/provenance.json). Validation holds out entire nonstereochemical
 molecular connectivities, including duplicate spectra and stereoisomers, so a
 held-out molecule cannot also supply exact-structure or local training references.
 
 | Solvent | Accepted spectra | 1H coverage | 1H MAE / ppm | 13C coverage | 13C MAE / ppm |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Acetone-d6 | 116 | 0.0% | — | 17.1% | 1.804 |
-| C6D6 | 88 | 0.0% | — | 0.0% | — |
-| CCl4 | 63 | 0.0% | — | 32.0% | 1.266 |
-| CD3CN | 21 | 0.0% | — | 0.0% | — |
-| CD3OD | 251 | 14.0% | 0.134 | 36.7% | 1.595 |
-| CDCl3 | 2494 | 46.3% | 0.165 | 41.6% | 1.705 |
-| D2O | 824 | 50.4% | 0.202 | 34.4% | 4.598 |
-| DMSO-d6 | 407 | 29.9% | 0.361 | 42.0% | 1.843 |
-| Pyridine-d5 | 62 | — | — | 21.9% | 1.097 |
+| Acetone-d6 | 207 | 26.1% | 0.103 | 33.9% | 1.957 |
+| C6D6 | 98 | 0.0% | — | 4.4% | 0.825 |
+| CCl4 | 109 | 10.0% | 0.303 | 32.0% | 1.256 |
+| CD3CN | 35 | 0.0% | — | 1.5% | 0.700 |
+| CD3OD | 382 | 26.1% | 0.106 | 36.0% | 1.404 |
+| CDCl3 | 3321 | 49.6% | 0.130 | 45.5% | 1.675 |
+| D2O | 834 | 48.6% | 0.202 | 33.0% | 4.438 |
+| DMSO-d6 | 481 | 29.8% | 0.340 | 42.3% | 1.999 |
+| Pyridine-d5 | 103 | 9.1% | 0.065 | 25.8% | 1.094 |
 | THF-d8 | 12 | — | — | — | — |
 
 Errors refer only to supported targets. This is an internal held-out split of
 one public export, not an independent experimental cohort or validation of
 stereospecific H predictions. A dash means no supported held-out target or no
 held-out data; it is not a successful accuracy estimate. RMSE, denominators and
-per-radius results are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.0/nmr_predicator_nmrshiftdb2/data/provenance.json). The shipped index then uses
+per-radius results are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.1/nmr_predicator_nmrshiftdb2/data/provenance.json). The shipped index then uses
 the full accepted subset, including exact-stereostructure references. Coverage of an individual
 molecule may be lower or higher than this table.
 
@@ -44,8 +44,8 @@ also enforce these coverage and assignment cases.
 | Ethyl acetate | CDCl3 | 8/8 | 4/4 |
 | Cyclohexane | CDCl3 | 12/12 | 6/6 |
 | Ethyl E-crotonate | CDCl3 | 10/10 | 6/6 |
-| Ethyl Z-crotonate | CDCl3 | 5/10 | 2/6 |
-| Ethanol | CDCl3 | 0/6 | 0/2 |
+| Ethyl Z-crotonate | CDCl3 | 8/10 | 3/6 |
+| Ethanol | CDCl3 | 5/6 | 0/2 |
 | Ethanol | D2O | 5/6 | 2/2 |
 | Lactic acid | D2O | 0/6 | 0/3 |
 | Aspirin | CDCl3 | 7/8 | 9/9 |
