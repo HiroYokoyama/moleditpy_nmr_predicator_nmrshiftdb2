@@ -14,7 +14,9 @@ Public license: https://nmrshiftdb.nmr.uni-koeln.de/nmrshiftdbhtml/nmrshiftdb2da
 
 data/provenance.json identifies the public SDF and its SHA-256. The complete
 transformation is included as scripts/build_reference.py and database.py.
-data/reference.json.gz contains the complete machine-readable derivative index.
+data/reference.json.gz and data/reference_pooled.json.gz contain the complete
+machine-readable derivative indexes; the second pools all solvents and is
+described by data/provenance_pooled.json.
 
 RDKit, PySide6/Qt, NumPy, Matplotlib and PyVista are separately installed runtime
 dependencies and retain their own licenses. They are not bundled in this ZIP.

@@ -18,8 +18,9 @@ From a repository checkout:
 ```sh
 git lfs pull --include="data-source/nmrshiftdb2withsignals.sd"
 python scripts/build_reference.py
+python scripts/build_reference.py --pooled
 ```
 
 The builder checks the source digest before generating the index. The raw source
 snapshot is for regeneration and is excluded from the runtime plugin ZIP. Runtime
-prediction uses the approximately 2 MB prepared index bundled inside the plugin.
+prediction uses the approximately 5 MB of prepared indexes bundled inside the plugin.

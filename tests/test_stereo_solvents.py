@@ -162,7 +162,7 @@ def test_edited_drawing_is_reported_before_the_prediction(drawn, differs):
     window = context.get_main_window.return_value
     window.nmr_worker = None
     window.state_manager.data = data
-    with patch.object(plugin, "ask_conditions", return_value=(None, None, False)) as ask:
+    with patch.object(plugin, "ask_conditions", return_value=(None, None, False, False)) as ask:
         plugin.run_prediction(context)
     assert ask.call_args.args == (window, differs)
 
@@ -262,11 +262,12 @@ def test_gui_selection_is_forwarded_to_worker():
     context.current_molecule = Chem.MolFromSmiles("CCO")
     context.get_main_window.return_value.nmr_worker = None
     worker = MagicMock()
-    with patch.object(plugin, "ask_conditions", return_value=("13C", "DMSO-d6", True)), \
+    with patch.object(plugin, "ask_conditions", return_value=("13C", "DMSO-d6", False, True)), \
          patch.object(plugin, "PredictorWorker", return_value=worker) as constructor, \
          patch.object(plugin, "QProgressDialog"):
         plugin.run_prediction(context)
     assert constructor.call_args.kwargs["solvent"] == "DMSO-d6"
+    assert constructor.call_args.kwargs["pooled"] is False
     worker.start.assert_called_once()
 
 

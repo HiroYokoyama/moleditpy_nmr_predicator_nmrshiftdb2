@@ -25,7 +25,7 @@ here under the nmrshiftdb2 Database License.
 
 License URI: https://nmrshiftdb.nmr.uni-koeln.de/nmrshiftdbhtml/nmrshiftdb2datalicense.txt
 
-The index embeds its data-license URI, attribution and rights notice. Its source
+Each index (`reference.json.gz` and `reference_pooled.json.gz`) embeds its data-license URI, attribution and rights notice. Its source
 export and SHA-256, filtering conditions and validation are recorded in
 [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.0.3/nmr_predicator_nmrshiftdb2/data/provenance.json) and
 [THIRD_PARTY_SOURCES.md](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.0.3/nmr_predicator_nmrshiftdb2/THIRD_PARTY_SOURCES.md). The complete transformation

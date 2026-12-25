@@ -51,8 +51,14 @@ For each site, the search first tries the exact stereostructure key, which may
 use one independent molecular reference. If no exact reference is available,
 it tries local radius four, then three, then two. A local estimate requires at
 least three independent molecular connectivities. The first qualified match is
-used without mixing radii or borrowing data from another solvent. The index is
-loaded into a cached Python dictionary, so lookup does not compare the query
+used without mixing radii.
+
+Only when the selected solvent has no match, and the option is on (the default),
+`reference_pooled.json.gz` is searched. It pools all solvents, including unreported
+and mixed ones, holds local keys only, and needs three independent connectivities
+as well. At each radius it tries the stereo key first and then a key without
+stereochemistry. Such rows carry the method `pooled_environment`. The indexes are
+loaded into cached Python dictionaries, so lookup does not compare the query
 against every reference molecule. RDKit performs native graph operations, and
 symmetry-equivalent sites reuse computed results within a prediction.
 

@@ -54,6 +54,7 @@ From a repository checkout with Git LFS installed:
 ```sh
 git lfs pull --include="data-source/nmrshiftdb2withsignals.sd"
 python scripts/build_reference.py
+python scripts/build_reference.py --pooled
 ```
 
 The builder verifies the source checksum before processing the SDF. Source

@@ -391,7 +391,7 @@ def test_run_prediction_cancelled_nucleus_dialog_no_worker():
     context = MagicMock()
     context.current_molecule = Chem.MolFromSmiles("C")
     context.get_main_window.return_value.nmr_worker = None
-    with patch("nmr_predicator_nmrshiftdb2.ask_conditions", return_value=(None, None, False)), \
+    with patch("nmr_predicator_nmrshiftdb2.ask_conditions", return_value=(None, None, False, False)), \
          patch("nmr_predicator_nmrshiftdb2.PredictorWorker") as mock_worker_cls:
         run_prediction(context)
         mock_worker_cls.assert_not_called()
@@ -405,7 +405,7 @@ def test_run_prediction_success_shows_dialog():
     context.current_molecule = Chem.MolFromSmiles("CO")
 
     mock_worker_instance = MagicMock()
-    with patch("nmr_predicator_nmrshiftdb2.ask_conditions", return_value=("13C", "CDCl3", True)), \
+    with patch("nmr_predicator_nmrshiftdb2.ask_conditions", return_value=("13C", "CDCl3", True, True)), \
          patch("nmr_predicator_nmrshiftdb2.PredictorWorker", return_value=mock_worker_instance), \
          patch("nmr_predicator_nmrshiftdb2.QProgressDialog") as mock_progress_cls, \
          patch("nmr_predicator_nmrshiftdb2.ResultDialog") as mock_dialog_cls:
@@ -434,7 +434,7 @@ def test_run_prediction_error_shows_message():
     context.current_molecule = Chem.MolFromSmiles("CO")
 
     mock_worker_instance = MagicMock()
-    with patch("nmr_predicator_nmrshiftdb2.ask_conditions", return_value=("1H", "CDCl3", True)), \
+    with patch("nmr_predicator_nmrshiftdb2.ask_conditions", return_value=("1H", "CDCl3", True, True)), \
          patch("nmr_predicator_nmrshiftdb2.PredictorWorker", return_value=mock_worker_instance), \
          patch("nmr_predicator_nmrshiftdb2.QProgressDialog") as mock_progress_cls, \
          patch("nmr_predicator_nmrshiftdb2.QMessageBox") as mock_msgbox:
@@ -512,7 +512,7 @@ def _run_with_progress(cancelled, extra_patch):
     context.get_main_window.return_value = mw
     context.current_molecule = Chem.MolFromSmiles("CO")
     worker = MagicMock()
-    with patch("nmr_predicator_nmrshiftdb2.ask_conditions", return_value=("1H", "CDCl3", True)), \
+    with patch("nmr_predicator_nmrshiftdb2.ask_conditions", return_value=("1H", "CDCl3", True, True)), \
          patch("nmr_predicator_nmrshiftdb2.PredictorWorker", return_value=worker), \
          patch("nmr_predicator_nmrshiftdb2.QProgressDialog") as mock_progress_cls, \
          patch(f"nmr_predicator_nmrshiftdb2.{extra_patch}") as patched:
@@ -533,3 +533,11 @@ def test_cancelled_prediction_does_not_show_the_error_box():
     on_error = worker.error_signal.connect.call_args[0][0]
     on_error("reference prediction failed")
     msgbox.critical.assert_not_called()
+
+
+def test_filled_shifts_are_marked_in_the_spectrum():
+    row = {"idx": 0, "atom": "C", "ppm": 15.0, "min": 14.0, "max": 16.0, "radius": 3}
+    for method, marks in (("pooled_environment", 1), ("local_environment", 0)):
+        dialog, _, _ = _make_dialog(data=[dict(row, method=method)], nucleus="13C")
+        calls = [c for c in dialog.figure.axes[0].plot.call_args_list if c.kwargs.get("marker") == "^"]
+        assert len(calls) == marks

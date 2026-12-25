@@ -32,10 +32,10 @@ PTABLE = Chem.GetPeriodicTable()
 
 # --- Metadata (Plugin Development Manual Section 2) ---
 PLUGIN_NAME = "NMR Predictor (nmrshiftdb2)"
-PLUGIN_VERSION = "4.1.1"
+PLUGIN_VERSION = "4.2.0"
 PLUGIN_LICENSE = "GPL-3.0-only"
 PLUGIN_AUTHOR = "HiroYokoyama"
-PLUGIN_DESCRIPTION = "Estimate 1H and 13C NMR shifts from local solvent-filtered reference data using Python and RDKit."
+PLUGIN_DESCRIPTION = "Estimate 1H and 13C NMR shifts from local reference data in the chosen solvent, filling gaps from all solvents."
 PLUGIN_SUPPORTED_MOLEDITPY_VERSION = ">=5.0.0, <6.0.0"
 
 #: 13C observe frequency relative to 1H (gyromagnetic ratio).
@@ -55,9 +55,17 @@ def table_headers(nucleus):
             "Ref. molecules", "Match (bonds)"] + coupling_cols
 
 
+def is_pooled(item):
+    """True for a shift the chosen solvent had no reference for."""
+    return item.get("method") == "pooled_environment"
+
+
 def reference_match(item):
     if item.get("method") == "exact_stereostructure":
         return "Exact"
+    if is_pooled(item):
+        stereo = "" if item.get("stereo_matched", True) else ", no stereo"
+        return f"All solvents ({item['radius']}{stereo})"
     if item.get("radius"):
         return f"Local ({item['radius']})"
     return ""
@@ -84,12 +92,13 @@ class PredictorWorker(QThread):
     finished_signal = Signal(dict)
     error_signal = Signal(str)
 
-    def __init__(self, mol, nucleus, plugin_dir, solvent=database.SOLVENT):
+    def __init__(self, mol, nucleus, plugin_dir, solvent=database.SOLVENT, pooled=True):
         super().__init__()
         self.mol = mol
         self.nucleus = nucleus
         self.plugin_dir = plugin_dir
         self.solvent = solvent
+        self.pooled = pooled
 
     def run(self):
         try:
@@ -98,6 +107,7 @@ class PredictorWorker(QThread):
                 Path(self.plugin_dir) / "data" / "reference.json.gz",
                 cancelled=getattr(self, "isInterruptionRequested", None),
                 solvent=self.solvent,
+                pooled=self.pooled,
             )
             coupling.annotate_predictions(result["mol_with_h"], result["data"], self.nucleus)
             self.finished_signal.emit(result)
@@ -135,7 +145,13 @@ class ResultDialog(QDialog):
 
         supported = len(self.data)
         total = supported + len(self.unsupported)
-        note = QLabel(f"{self.solvent} · {supported}/{total} nuclei supported")
+        text = f"{self.solvent} · {supported}/{total} nuclei supported"
+        filled = sum(is_pooled(item) for item in self.data)
+        if filled:
+            text += (f" · {filled} filled from all solvents "
+                     "(orange triangles; 'All solvents' in the table)")
+        note = QLabel(text)
+        note.setWordWrap(True)
         layout.addWidget(note)
 
         # 1. NMR Graph (Matplotlib). Imported here rather than at module level:
@@ -420,6 +436,12 @@ class ResultDialog(QDialog):
 
         ax.set_ylim(0, (max_int or 1.0) * 1.2)
         ax.set_xlim(left, right)
+
+        # Mark the shifts that do not come from the chosen solvent.
+        filled = sorted({item["ppm"] for item in self.data if is_pooled(item)})
+        if filled:
+            ax.plot(filled, [0] * len(filled), linestyle="none", marker="^",
+                    color="darkorange", markersize=7, zorder=5)
 
         ax.set_xlabel("Chemical Shift (ppm)")
         ax.set_ylabel("Intensity")
@@ -777,6 +799,9 @@ class ResultDialog(QDialog):
         neighborhood radius in bonds. Reference ranges cover experimental site/group
         values; reference counts are independent connectivities, not repeated measurements.
         A single reference or zero range does not establish high accuracy.</p>
+        <p>"All solvents" shifts had no reference in {self.solvent}. They come from every
+        solvent, including spectra that name none, and "no stereo" means that the
+        configuration was ignored.</p>
         <p>{self.solvent} estimates; E/Z and tetrahedral configurations matched;
         enantiomers pooled; attached H grouped.
         Reference ranges are not confidence intervals.</p>
@@ -921,7 +946,7 @@ def run_prediction(context):
         return
 
     # 1. Select Nucleus
-    nucleus, solvent, ok = ask_conditions(mw, drawing_differs(mw, mol))
+    nucleus, solvent, pooled, ok = ask_conditions(mw, drawing_differs(mw, mol))
     if not ok:
         return
 
@@ -936,7 +961,7 @@ def run_prediction(context):
 
     # 3. Start Worker Thread
     # We need to keep a reference to the worker to prevent garbage collection
-    worker = PredictorWorker(mol, nucleus, plugin_dir, solvent=solvent)
+    worker = PredictorWorker(mol, nucleus, plugin_dir, solvent=solvent, pooled=pooled)
     mw.nmr_worker = worker
 
     def _release():
@@ -1001,7 +1026,7 @@ def drawing_differs(mw, mol):
 
 
 def ask_conditions(parent, drawing_changed=False):
-    """Choose nucleus and an explicitly filtered reference solvent."""
+    """``(nucleus, solvent, fill gaps from all solvents, accepted)``."""
     dialog = QDialog(parent)
     dialog.setWindowTitle("NMR Prediction Conditions")
     dialog.resize(360, 210)
@@ -1017,7 +1042,11 @@ def ask_conditions(parent, drawing_changed=False):
     solvent_combo = QComboBox()
     solvent_combo.addItems(list(database.SOLVENTS))
     layout.addWidget(solvent_combo)
-    note = QLabel("Only the selected solvent is searched. Reference coverage varies by solvent.")
+    pooled_chk = QCheckBox("Fill missing shifts from all solvents")
+    pooled_chk.setChecked(True)
+    layout.addWidget(pooled_chk)
+    note = QLabel("References in the selected solvent always come first. Filled shifts are "
+                  "marked and ignore the solvent effect.")
     note.setWordWrap(True)
     layout.addWidget(note)
 
@@ -1037,8 +1066,8 @@ def ask_conditions(parent, drawing_changed=False):
     dialog.setLayout(layout)
 
     if dialog.exec():
-        return combo.currentText(), solvent_combo.currentText(), True
-    return None, None, False
+        return combo.currentText(), solvent_combo.currentText(), pooled_chk.isChecked(), True
+    return None, None, False, False
 
 
 # --- 4. Initialization Hook (Plugin Development Manual Section 2) ---

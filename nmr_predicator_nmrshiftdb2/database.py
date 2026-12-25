@@ -30,6 +30,10 @@ SOLVENTS = {
     "CD3CN": "Acetonitrile-D3 (CD3CN)",
     "CCl4": "TETRACHLORO-METHANE (CCl4)",
 }
+#: Name of the all-solvent partition behind the fallback index.
+POOLED = "Any solvent"
+#: Added to the radius of a key whose fragment carries no stereochemistry.
+FLAT = 10
 ATTRIBUTION = (
     "Contains information from nmrshiftdb2 (www.nmrshiftdb.org), which is made "
     "available here under the nmrshiftdb2 Database License."
@@ -346,12 +350,54 @@ def find_reference(index, nucleus, keys, solvent=SOLVENT):
     return None
 
 
-@lru_cache(maxsize=2)
+def pooled_environment_keys(heavy, center, forms=None, flat=None):
+    """Local keys, plus those of the same fragments without stereochemistry.
+
+    Many records give no configuration, so a drawn stereocentre would match none
+    of them. *flat* is ``(graph, forms)`` from :func:`flat_graph`.
+    """
+    graph, flat_forms = flat or flat_graph(heavy)
+    keys = {r: code for r, code in environment_keys(heavy, center, forms).items() if r}
+    plain = environment_keys(graph, center, flat_forms)
+    keys.update({r + FLAT: plain[r] for r in RADII})
+    return keys
+
+
+def flat_graph(heavy):
+    graph = Chem.Mol(heavy)
+    Chem.RemoveStereochemistry(graph)
+    for atom in graph.GetAtoms():
+        atom.ClearProp("_nmr_side")
+    return graph, stereo_forms(graph)
+
+
+def pooled_key(key):
+    """Short form of an :func:`index_key`; the digest is cut to 64 bits."""
+    prefix, digest = key.rsplit(":", 1)
+    return f"{prefix.split('|')[1]}:{digest[:16]}"
+
+
+def find_pooled(index, nucleus, keys):
+    """Best all-solvent estimate: the widest neighbourhood, stereo matched first."""
+    for radius in RADII:
+        for variant, matched in ((radius, True), (-radius, True), (radius + FLAT, False)):
+            if variant not in keys:
+                continue
+            value = index.get(pooled_key(index_key(nucleus, variant, keys[variant], POOLED)))
+            if value is not None:
+                mean, low, high, count = value
+                return {"ppm": mean, "min": low, "max": high, "references": count,
+                        "radius": radius, "method": "pooled_environment",
+                        "stereo_matched": matched}
+    return None
+
+
+@lru_cache(maxsize=4)
 def _read_index(path, size, modified):
     del size, modified
     with gzip.open(path, "rt", encoding="utf-8") as handle:
         payload = json.load(handle)
-    if payload.get("encoder") != ENCODER or not isinstance(payload.get("solvents"), list):
+    if payload.get("encoder") != ENCODER or not isinstance(payload.get("solvents", []), list):
         raise ValueError("Unsupported NMR reference database version.")
     if not isinstance(payload.get("entries"), dict):
         raise ValueError("NMR reference database is missing its search index.")
@@ -367,12 +413,16 @@ def load_index(path):
     return _read_index(str(path), stat.st_size, stat.st_mtime_ns)
 
 
-def predict(mol, nucleus, index_path=None, cancelled=None, solvent=SOLVENT):
+def predict(mol, nucleus, index_path=None, cancelled=None, solvent=SOLVENT, allow_empty=False,
+            pooled=False):
     """Predict supported sites only; unsupported sites are reported, never guessed.
 
     Every attached C-H proton receives its carbon site's group-median estimate.
     Exchangeable protons and stereospecific proton differences are not modeled.
     min/max describe the observed site/group measurement range, not a CI.
+    With pooled, sites without a reference in this solvent fall back to the
+    all-solvent index; those rows say method "pooled_environment".
+    With allow_empty, a molecule without any reference returns empty data.
     """
     if nucleus not in {"1H", "13C"}:
         raise ValueError("Choose 1H or 13C.")
@@ -381,7 +431,10 @@ def predict(mol, nucleus, index_path=None, cancelled=None, solvent=SOLVENT):
     check_cancelled(cancelled)
     expanded = prepare_molecule(mol)
     heavy, mapping = heavy_graph(expanded)
-    payload = load_index(index_path or Path(__file__).with_name("data") / "reference.json.gz")
+    index_path = Path(index_path or Path(__file__).with_name("data") / "reference.json.gz")
+    payload = load_index(index_path)
+    fallback = load_index(index_path.with_name("reference_pooled.json.gz"))["entries"] if pooled else None
+    flat = flat_graph(heavy) if pooled else None
     if solvent not in payload["solvents"]:
         raise ValueError(f"No reference spectra are available for {solvent}.")
     predictions, unsupported = [], []
@@ -404,6 +457,9 @@ def predict(mol, nucleus, index_path=None, cancelled=None, solvent=SOLVENT):
                 if estimate is None:
                     estimate = find_reference(payload["entries"], nucleus,
                                               environment_keys(heavy, center, forms), solvent)
+                if estimate is None and pooled:
+                    estimate = find_pooled(fallback, nucleus,
+                                           pooled_environment_keys(heavy, center, forms, flat))
                 equivalent[full_code] = estimate
             cached[center] = equivalent[full_code]
         estimate = cached[center]
@@ -412,11 +468,15 @@ def predict(mol, nucleus, index_path=None, cancelled=None, solvent=SOLVENT):
             continue
         predictions.append(dict(estimate, idx=atom.GetIdx(), parent_idx=parent.GetIdx(),
                                 atom=atom.GetSymbol()))
-    if not predictions:
-        raise ValueError(f"No supported sites were found in the {solvent} reference database. "
+    if not predictions and not allow_empty:
+        raise ValueError(f"No supported sites were found in the "
+                         f"{'all-solvent' if pooled else solvent} reference database. "
                          "This structure needs more reference data; no shifts were guessed.")
+    filled = sum(row["method"] == "pooled_environment" for row in predictions)
+    fallback_note = (f" {filled} shift(s) without a {solvent} reference are estimated from "
+                     "all solvents.") if filled else ""
     return {"nucleus": nucleus, "data": predictions, "mol_with_h": expanded,
             "unsupported": unsupported, "solvent": solvent,
             "model_note": f"{solvent} reference estimates; stereo within matched environment; "
-                          "enantiomers pooled; attached H grouped; min/max are reference ranges, not confidence intervals.",
+                          "enantiomers pooled; attached H grouped; min/max are reference ranges, not confidence intervals." + fallback_note,
             "attribution": ATTRIBUTION, "data_license_url": DATA_LICENSE_URL}

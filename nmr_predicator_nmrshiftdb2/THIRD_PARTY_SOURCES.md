@@ -17,6 +17,8 @@ and generates rooted-fragment search keys with solvent partitions, tetrahedral
 configuration and E/Z bond descriptors. Enantiomers share references in the
 supported achiral solvents; unspecified stereo remains separate.
 `data/provenance.json` records filtering, aggregation and held-out validation.
+A second index pools all solvents for sites the selected solvent does not cover;
+`data/provenance_pooled.json` describes it.
 The full machine-readable derivative index and its transformation source are
 provided. The pinned full SDF is also stored in `data-source/` through Git LFS. It is not needed at runtime.
 
@@ -27,6 +29,7 @@ From a repository checkout:
 ```sh
 git lfs pull --include="data-source/nmrshiftdb2withsignals.sd"
 python scripts/build_reference.py
+python scripts/build_reference.py --pooled
 ```
 
 Inside an extracted plugin package, supply a local SDF using `--source /path/to/source.sd`. A source checksum

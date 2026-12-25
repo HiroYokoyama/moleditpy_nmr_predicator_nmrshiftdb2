@@ -178,12 +178,34 @@ def test_worker_emits_native_result_and_couplings(monkeypatch, tmp_path):
     path = make_index(tmp_path)
     (tmp_path / "data").mkdir()
     path.rename(tmp_path / "data/reference.json.gz")
-    worker = PredictorWorker(Chem.MolFromSmiles("CCO"), "1H", tmp_path)
+    worker = PredictorWorker(Chem.MolFromSmiles("CCO"), "1H", tmp_path, pooled=False)
     worker.finished_signal, worker.error_signal = MagicMock(), MagicMock()
     worker.run()
     worker.error_signal.emit.assert_not_called()
     result = worker.finished_signal.emit.call_args.args[0]
     assert result["data"][0]["mult"] == "t"
+
+
+def test_worker_reports_a_missing_all_solvent_index(tmp_path):
+    """An incomplete installation must not silently predict fewer shifts."""
+    path = make_index(tmp_path)
+    (tmp_path / "data").mkdir()
+    path.rename(tmp_path / "data/reference.json.gz")
+    worker = PredictorWorker(Chem.MolFromSmiles("CCO"), "1H", tmp_path)
+    worker.finished_signal, worker.error_signal = MagicMock(), MagicMock()
+    worker.run()
+    worker.finished_signal.emit.assert_not_called()
+    assert "Reinstall" in worker.error_signal.emit.call_args.args[0]
+
+
+def test_worker_fills_gaps_by_default():
+    mol = Chem.MolFromSmiles("CC(=O)O[C@H]1C[C@@H](C)CC[C@@H]1C(C)C")
+    worker = PredictorWorker(mol, "13C", Path(db.__file__).parent)
+    worker.finished_signal, worker.error_signal = MagicMock(), MagicMock()
+    worker.run()
+    worker.error_signal.emit.assert_not_called()
+    methods = {row["method"] for row in worker.finished_signal.emit.call_args.args[0]["data"]}
+    assert "pooled_environment" in methods
 
 
 def test_worker_reports_missing_data(tmp_path):
@@ -234,6 +256,44 @@ def test_unreported_temperature_is_kept(tmp_path, temperature, accepted):
     assert audit["accepted_spectra"] == accepted
 
 
+def write_source(path, temperature="0:298", solvent="0:Unreported"):
+    writer = Chem.SDWriter(str(path))
+    for i, smiles in enumerate(["CCCCO", "CCCCCO", "CCCCCCO", "CCCCCCCO"]):
+        mol = Chem.MolFromSmiles(smiles)
+        mol.SetProp("Solvent", solvent)
+        mol.SetProp("Temperature [K]", temperature)
+        mol.SetProp("Spectrum 13C 0", f"{14 + i / 10};0;0|")
+        writer.write(mol)
+    writer.close()
+
+
+def test_pooled_index_uses_spectra_without_a_solvent(tmp_path, monkeypatch):
+    source = tmp_path / "source.sd"
+    write_source(source)
+    monkeypatch.setattr(builder, "SOURCE_SHA256", hashlib.sha256(source.read_bytes()).hexdigest())
+    builder.build(source, tmp_path)
+    builder.build_pooled(source, tmp_path)
+    path = tmp_path / "reference.json.gz"
+    payload = json.loads(gzip.decompress(path.read_bytes()))
+    path.write_bytes(gzip.compress(json.dumps(dict(payload, solvents=["CDCl3"])).encode()))
+    mol = Chem.MolFromSmiles("CCCCCCCCO")
+    assert db.predict(mol, "13C", path, allow_empty=True)["data"] == []
+    row = db.predict(mol, "13C", path, pooled=True)["data"][0]
+    assert row["method"] == "pooled_environment"
+    # Butanol has its O within four bonds of the CH3, the other three do not.
+    assert row["references"] == 3 and row["ppm"] == pytest.approx(14.2)
+
+
+def test_a_drawn_stereocentre_matches_records_without_configuration():
+    index = {}
+    plain, _ = db.heavy_graph(db.prepare_molecule(Chem.MolFromSmiles("CC(F)CCO")))
+    drawn, _ = db.heavy_graph(db.prepare_molecule(Chem.MolFromSmiles("C[C@H](F)CCO")))
+    code = db.pooled_environment_keys(plain, 0)[2 + db.FLAT]
+    index[db.pooled_key(db.index_key("13C", 2 + db.FLAT, code, db.POOLED))] = [20.0, 19.0, 21.0, 3]
+    found = db.find_pooled(index, "13C", db.pooled_environment_keys(drawn, 0))
+    assert found["ppm"] == 20.0 and found["stereo_matched"] is False
+
+
 def test_plugin_zip_includes_regeneration_source_and_no_binaries(tmp_path):
     import shutil
     from zipfile import ZipFile
@@ -256,7 +316,8 @@ def test_plugin_zip_includes_regeneration_source_and_no_binaries(tmp_path):
         names = zipped.namelist()
         prefix = "nmr_predicator_nmrshiftdb2/"
         for name in ["LICENSE", "LICENSING.md", "NOTICE.txt", "data/DATABASE-LICENSE.txt",
-                     "data/reference.json.gz", "data/provenance.json", "scripts/build_reference.py"]:
+                     "data/reference.json.gz", "data/provenance.json",
+                     "data/reference_pooled.json.gz", "data/provenance_pooled.json", "scripts/build_reference.py"]:
             assert prefix + name in names
         assert not any(name.endswith((".jar", ".class", ".pyc")) for name in names)
         assert not any("data-source/" in name or name.endswith(".sd") for name in names)
@@ -284,3 +345,23 @@ def test_derivative_index_embeds_its_data_license():
     assert payload["data_license"] == db.DATA_LICENSE_NAME
     assert payload["data_license_url"] == db.DATA_LICENSE_URL
     assert payload["attribution"] == db.ATTRIBUTION
+
+
+def test_solvent_references_win_and_filled_shifts_are_labelled():
+    """Menthyl acetate: CDCl3 alone leaves gaps that the other solvents fill."""
+    from nmr_predicator_nmrshiftdb2 import is_pooled, reference_match
+
+    mol = Chem.MolFromSmiles("CC(=O)O[C@H]1C[C@@H](C)CC[C@@H]1C(C)C")
+    strict = db.predict(mol, "1H", allow_empty=True)
+    filled = db.predict(mol, "1H", pooled=True)
+    own = {row["idx"]: row for row in strict["data"]}
+    assert len(filled["data"]) > len(own) > 0
+    for row in filled["data"]:
+        assert is_pooled(row) is (row["idx"] not in own)
+        if is_pooled(row):
+            assert reference_match(row).startswith("All solvents (")
+            assert row["references"] >= db.MIN_REFERENCES
+        else:
+            assert row == own[row["idx"]]
+    assert "from all solvents" in filled["model_note"]
+    assert "from all solvents" not in strict["model_note"]

@@ -28,9 +28,13 @@ reference data and its license.
 ## What the estimates mean
 
 - The GUI offers **CDCl3, DMSO-d6, CD3OD, D2O, acetone-d6, C6D6,
-  pyridine-d5, THF-d8, CD3CN and CCl4**. Only the selected solvent contributes
-  references. Unreported, ambiguous and mixed solvents are excluded; there is
-  no fallback to another solvent. Availability varies substantially by solvent.
+  pyridine-d5, THF-d8, CD3CN and CCl4**. References in the
+  selected solvent always come first. Where it has none, the shift is filled from
+  all solvents together, including unreported and mixed ones. Filled shifts read
+  `All solvents (n)` in the table and CSV and have an orange triangle in the
+  spectrum; they ignore the solvent effect. Clear **Fill missing shifts from all
+  solvents** to use the selected solvent alone. Availability varies substantially
+  by solvent.
   Reported temperatures are restricted to 273–323 K; unreported temperatures
   are included. There is no temperature/concentration correction.
 - A known stereostructure can use its experimental reference-group median. Other
@@ -70,7 +74,7 @@ sites and the reported reference ranges/counts explicitly when assigning peaks.
 
 ## Validation and examples
 
-[Validation and benchmarks](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.1/docs/VALIDATION.md) contains the held-out error and
+[Validation and benchmarks](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.2.0/docs/VALIDATION.md) contains the held-out error and
 coverage tables, representative-molecule regression checks, result screenshots,
 and reproducible timing measurements. Errors are measured only for supported
 targets; reference coverage depends on the molecule and selected solvent.
