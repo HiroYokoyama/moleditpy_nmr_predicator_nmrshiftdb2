@@ -3,7 +3,7 @@
 [Back to the README](../README.md) · [Search architecture](../ARCHITECTURE.md)
 
 The pinned export contains 58,187 records. The accepted subset and exact counts
-are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.1/nmr_predicator_nmrshiftdb2/data/provenance.json). Validation holds out entire nonstereochemical
+are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.2.0/nmr_predicator_nmrshiftdb2/data/provenance.json). Validation holds out entire nonstereochemical
 molecular connectivities, including duplicate spectra and stereoisomers, so a
 held-out molecule cannot also supply exact-structure or local training references.
 
@@ -24,9 +24,25 @@ Errors refer only to supported targets. This is an internal held-out split of
 one public export, not an independent experimental cohort or validation of
 stereospecific H predictions. A dash means no supported held-out target or no
 held-out data; it is not a successful accuracy estimate. RMSE, denominators and
-per-radius results are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.1.1/nmr_predicator_nmrshiftdb2/data/provenance.json). The shipped index then uses
+per-radius results are in [provenance.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.2.0/nmr_predicator_nmrshiftdb2/data/provenance.json). The shipped index then uses
 the full accepted subset, including exact-stereostructure references. Coverage of an individual
 molecule may be lower or higher than this table.
+
+## Shifts filled from all solvents
+
+Sites without a reference in the selected solvent are filled from an index that
+pools all solvents. Held-out results of that index alone, in the same kind of split:
+
+| Index | Accepted spectra | 1H coverage | 1H MAE / ppm | 13C coverage | 13C MAE / ppm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All solvents | 46395 | 72.4% | 0.163 | 68.7% | 1.812 |
+
+It is tested on more and other molecules than the CDCl3 row above, so the two rows
+are not a like-for-like comparison. The error of the filled sites alone, and of the
+fallback within each solvent, was not measured; it may be larger, because those are
+the sites with fewer references, and larger again in solvents that shift signals
+strongly, such as C6D6 and D2O. Details are in
+[provenance_pooled.json](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.2.0/nmr_predicator_nmrshiftdb2/data/provenance_pooled.json).
 
 ## Regression checks
 
@@ -34,7 +50,8 @@ The release checks cover complete, partial and absent references, including an
 aromatic, saturated ring, ester, alkene, chiral acid and different solvents.
 Across the 20 molecule/nucleus combinations below, shifts, reference ranges,
 reference counts, atom assignments and unsupported-site lists match the verified
-v4 regression baseline. The input molecule remains unchanged. Automated tests
+v4 regression baseline. This table is for the selected solvent alone, without
+filling from all solvents. The input molecule remains unchanged. Automated tests
 also enforce these coverage and assignment cases.
 
 | Molecule | Solvent | Supported 1H / total | Supported 13C / total |
@@ -53,8 +70,8 @@ also enforce these coverage and assignment cases.
 This checks functional stability and reference coverage, not independent
 prediction accuracy. Zero support returns an explicit reference-unavailable
 message; partial support leaves missing sites unsupported. Exchangeable protons
-remain outside the model, and a selected solvent is never supplemented from
-another solvent's data.
+remain outside the model. In the application, missing carbon-bound sites are filled
+from all solvents unless that option is cleared.
 
 ## Example: ethyl (E)-crotonate
 
