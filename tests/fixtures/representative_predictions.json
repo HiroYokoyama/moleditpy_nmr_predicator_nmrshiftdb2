@@ -1,5 +1,5 @@
 {
-  "baseline": "40464b4",
+  "baseline": "4.1.1",
   "cases": [
     {
       "name": "Benzene",
@@ -158,10 +158,10 @@
       "nucleus": "1H",
       "data": [
         {
-          "ppm": 2.3125,
+          "ppm": 2.31,
           "min": 1.52,
           "max": 2.442,
-          "references": 10,
+          "references": 12,
           "radius": 3,
           "method": "local_environment",
           "idx": 7,
@@ -169,10 +169,10 @@
           "atom": "H"
         },
         {
-          "ppm": 2.3125,
+          "ppm": 2.31,
           "min": 1.52,
           "max": 2.442,
-          "references": 10,
+          "references": 12,
           "radius": 3,
           "method": "local_environment",
           "idx": 8,
@@ -180,10 +180,10 @@
           "atom": "H"
         },
         {
-          "ppm": 2.3125,
+          "ppm": 2.31,
           "min": 1.52,
           "max": 2.442,
-          "references": 10,
+          "references": 12,
           "radius": 3,
           "method": "local_environment",
           "idx": 9,
@@ -191,10 +191,10 @@
           "atom": "H"
         },
         {
-          "ppm": 7.279,
-          "min": 6.979,
+          "ppm": 7.15,
+          "min": 6.74,
           "max": 7.446,
-          "references": 4,
+          "references": 6,
           "radius": 2,
           "method": "local_environment",
           "idx": 10,
@@ -202,10 +202,10 @@
           "atom": "H"
         },
         {
-          "ppm": 7.32,
+          "ppm": 7.315,
           "min": 6.73646,
           "max": 8.25,
-          "references": 118,
+          "references": 164,
           "radius": 2,
           "method": "local_environment",
           "idx": 11,
@@ -216,7 +216,7 @@
           "ppm": 7.32,
           "min": 4.68,
           "max": 10.57,
-          "references": 70,
+          "references": 93,
           "radius": 3,
           "method": "local_environment",
           "idx": 12,
@@ -224,10 +224,10 @@
           "atom": "H"
         },
         {
-          "ppm": 7.32,
+          "ppm": 7.315,
           "min": 6.73646,
           "max": 8.25,
-          "references": 118,
+          "references": 164,
           "radius": 2,
           "method": "local_environment",
           "idx": 13,
@@ -235,10 +235,10 @@
           "atom": "H"
         },
         {
-          "ppm": 7.279,
-          "min": 6.979,
+          "ppm": 7.15,
+          "min": 6.74,
           "max": 7.446,
-          "references": 4,
+          "references": 6,
           "radius": 2,
           "method": "local_environment",
           "idx": 14,
@@ -341,10 +341,10 @@
       "nucleus": "1H",
       "data": [
         {
-          "ppm": 2.095,
-          "min": 2.05,
+          "ppm": 2.06,
+          "min": 2.03,
           "max": 2.1,
-          "references": 4,
+          "references": 11,
           "radius": 3,
           "method": "local_environment",
           "idx": 6,
@@ -352,10 +352,10 @@
           "atom": "H"
         },
         {
-          "ppm": 2.095,
-          "min": 2.05,
+          "ppm": 2.06,
+          "min": 2.03,
           "max": 2.1,
-          "references": 4,
+          "references": 11,
           "radius": 3,
           "method": "local_environment",
           "idx": 7,
@@ -363,10 +363,10 @@
           "atom": "H"
         },
         {
-          "ppm": 2.095,
-          "min": 2.05,
+          "ppm": 2.06,
+          "min": 2.03,
           "max": 2.1,
-          "references": 4,
+          "references": 11,
           "radius": 3,
           "method": "local_environment",
           "idx": 8,
@@ -374,10 +374,10 @@
           "atom": "H"
         },
         {
-          "ppm": 4.16,
+          "ppm": 4.17,
           "min": 2.735,
           "max": 4.45,
-          "references": 17,
+          "references": 18,
           "radius": 2,
           "method": "local_environment",
           "idx": 9,
@@ -385,10 +385,10 @@
           "atom": "H"
         },
         {
-          "ppm": 4.16,
+          "ppm": 4.17,
           "min": 2.735,
           "max": 4.45,
-          "references": 17,
+          "references": 18,
           "radius": 2,
           "method": "local_environment",
           "idx": 10,
@@ -396,10 +396,10 @@
           "atom": "H"
         },
         {
-          "ppm": 1.28,
+          "ppm": 1.285,
           "min": 1.17,
           "max": 1.4,
-          "references": 17,
+          "references": 18,
           "radius": 3,
           "method": "local_environment",
           "idx": 11,
@@ -407,10 +407,10 @@
           "atom": "H"
         },
         {
-          "ppm": 1.28,
+          "ppm": 1.285,
           "min": 1.17,
           "max": 1.4,
-          "references": 17,
+          "references": 18,
           "radius": 3,
           "method": "local_environment",
           "idx": 12,
@@ -418,10 +418,10 @@
           "atom": "H"
         },
         {
-          "ppm": 1.28,
+          "ppm": 1.285,
           "min": 1.17,
           "max": 1.4,
-          "references": 17,
+          "references": 18,
           "radius": 3,
           "method": "local_environment",
           "idx": 13,
@@ -901,10 +901,10 @@
       "nucleus": "1H",
       "data": [
         {
-          "ppm": 1.28,
+          "ppm": 1.285,
           "min": 1.17,
           "max": 1.4,
-          "references": 17,
+          "references": 18,
           "radius": 3,
           "method": "local_environment",
           "idx": 8,
@@ -912,10 +912,10 @@
           "atom": "H"
         },
         {
-          "ppm": 1.28,
+          "ppm": 1.285,
           "min": 1.17,
           "max": 1.4,
-          "references": 17,
+          "references": 18,
           "radius": 3,
           "method": "local_environment",
           "idx": 9,
@@ -923,10 +923,10 @@
           "atom": "H"
         },
         {
-          "ppm": 1.28,
+          "ppm": 1.285,
           "min": 1.17,
           "max": 1.4,
-          "references": 17,
+          "references": 18,
           "radius": 3,
           "method": "local_environment",
           "idx": 10,
@@ -934,10 +934,10 @@
           "atom": "H"
         },
         {
-          "ppm": 4.16,
+          "ppm": 4.17,
           "min": 2.735,
           "max": 4.45,
-          "references": 17,
+          "references": 18,
           "radius": 2,
           "method": "local_environment",
           "idx": 11,
@@ -945,23 +945,53 @@
           "atom": "H"
         },
         {
-          "ppm": 4.16,
+          "ppm": 4.17,
           "min": 2.735,
           "max": 4.45,
-          "references": 17,
+          "references": 18,
           "radius": 2,
           "method": "local_environment",
           "idx": 12,
           "parent_idx": 1,
           "atom": "H"
+        },
+        {
+          "ppm": 1.7,
+          "min": 1.64,
+          "max": 2.14,
+          "references": 38,
+          "radius": 2,
+          "method": "local_environment",
+          "idx": 15,
+          "parent_idx": 7,
+          "atom": "H"
+        },
+        {
+          "ppm": 1.7,
+          "min": 1.64,
+          "max": 2.14,
+          "references": 38,
+          "radius": 2,
+          "method": "local_environment",
+          "idx": 16,
+          "parent_idx": 7,
+          "atom": "H"
+        },
+        {
+          "ppm": 1.7,
+          "min": 1.64,
+          "max": 2.14,
+          "references": 38,
+          "radius": 2,
+          "method": "local_environment",
+          "idx": 17,
+          "parent_idx": 7,
+          "atom": "H"
         }
       ],
       "unsupported": [
         13,
-        14,
-        15,
-        16,
-        17
+        14
       ]
     },
     {
@@ -971,10 +1001,10 @@
       "nucleus": "13C",
       "data": [
         {
-          "ppm": 14.35,
-          "min": 14.15,
+          "ppm": 14.3,
+          "min": 13.7465,
           "max": 14.7,
-          "references": 10,
+          "references": 11,
           "radius": 4,
           "method": "local_environment",
           "idx": 0,
@@ -982,22 +1012,32 @@
           "atom": "C"
         },
         {
-          "ppm": 60.2,
+          "ppm": 60.0,
           "min": 58.6,
           "max": 61.45,
-          "references": 10,
+          "references": 11,
           "radius": 3,
           "method": "local_environment",
           "idx": 1,
           "parent_idx": 1,
+          "atom": "C"
+        },
+        {
+          "ppm": 15.7,
+          "min": 9.2,
+          "max": 19.15,
+          "references": 3,
+          "radius": 2,
+          "method": "local_environment",
+          "idx": 7,
+          "parent_idx": 7,
           "atom": "C"
         }
       ],
       "unsupported": [
         3,
         5,
-        6,
-        7
+        6
       ]
     },
     {
@@ -1005,7 +1045,66 @@
       "smiles": "CCO",
       "solvent": "CDCl3",
       "nucleus": "1H",
-      "error": "No supported sites"
+      "data": [
+        {
+          "ppm": 1.2,
+          "min": 1.2,
+          "max": 1.2,
+          "references": 1,
+          "radius": 0,
+          "method": "exact_stereostructure",
+          "idx": 3,
+          "parent_idx": 0,
+          "atom": "H"
+        },
+        {
+          "ppm": 1.2,
+          "min": 1.2,
+          "max": 1.2,
+          "references": 1,
+          "radius": 0,
+          "method": "exact_stereostructure",
+          "idx": 4,
+          "parent_idx": 0,
+          "atom": "H"
+        },
+        {
+          "ppm": 1.2,
+          "min": 1.2,
+          "max": 1.2,
+          "references": 1,
+          "radius": 0,
+          "method": "exact_stereostructure",
+          "idx": 5,
+          "parent_idx": 0,
+          "atom": "H"
+        },
+        {
+          "ppm": 3.7,
+          "min": 3.7,
+          "max": 3.7,
+          "references": 1,
+          "radius": 0,
+          "method": "exact_stereostructure",
+          "idx": 6,
+          "parent_idx": 1,
+          "atom": "H"
+        },
+        {
+          "ppm": 3.7,
+          "min": 3.7,
+          "max": 3.7,
+          "references": 1,
+          "radius": 0,
+          "method": "exact_stereostructure",
+          "idx": 7,
+          "parent_idx": 1,
+          "atom": "H"
+        }
+      ],
+      "unsupported": [
+        8
+      ]
     },
     {
       "name": "Ethanol",
@@ -1221,7 +1320,7 @@
       "data": [
         {
           "ppm": 21.1,
-          "min": 21.1,
+          "min": 20.99,
           "max": 21.1,
           "references": 1,
           "radius": 0,
@@ -1232,7 +1331,7 @@
         },
         {
           "ppm": 170.0,
-          "min": 170.0,
+          "min": 169.76,
           "max": 170.0,
           "references": 1,
           "radius": 0,
@@ -1244,7 +1343,7 @@
         {
           "ppm": 150.9,
           "min": 150.9,
-          "max": 150.9,
+          "max": 151.28,
           "references": 1,
           "radius": 0,
           "method": "exact_stereostructure",
@@ -1255,7 +1354,7 @@
         {
           "ppm": 123.7,
           "min": 123.7,
-          "max": 123.7,
+          "max": 124.01,
           "references": 1,
           "radius": 0,
           "method": "exact_stereostructure",
@@ -1266,7 +1365,7 @@
         {
           "ppm": 134.0,
           "min": 134.0,
-          "max": 134.0,
+          "max": 134.9,
           "references": 1,
           "radius": 0,
           "method": "exact_stereostructure",
@@ -1277,7 +1376,7 @@
         {
           "ppm": 126.0,
           "min": 126.0,
-          "max": 126.0,
+          "max": 126.17,
           "references": 1,
           "radius": 0,
           "method": "exact_stereostructure",
@@ -1288,7 +1387,7 @@
         {
           "ppm": 132.2,
           "min": 132.2,
-          "max": 132.2,
+          "max": 132.51,
           "references": 1,
           "radius": 0,
           "method": "exact_stereostructure",
@@ -1298,7 +1397,7 @@
         },
         {
           "ppm": 123.4,
-          "min": 123.4,
+          "min": 122.26,
           "max": 123.4,
           "references": 1,
           "radius": 0,
@@ -1310,7 +1409,7 @@
         {
           "ppm": 167.3,
           "min": 167.3,
-          "max": 167.3,
+          "max": 170.2,
           "references": 1,
           "radius": 0,
           "method": "exact_stereostructure",
