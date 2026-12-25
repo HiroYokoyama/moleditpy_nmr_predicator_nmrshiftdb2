@@ -539,5 +539,5 @@ def test_filled_shifts_are_marked_in_the_spectrum():
     row = {"idx": 0, "atom": "C", "ppm": 15.0, "min": 14.0, "max": 16.0, "radius": 3}
     for method, marks in (("pooled_environment", 1), ("local_environment", 0)):
         dialog, _, _ = _make_dialog(data=[dict(row, method=method)], nucleus="13C")
-        calls = [c for c in dialog.figure.axes[0].plot.call_args_list if c.kwargs.get("marker") == "^"]
+        calls = [c for c in dialog.figure.axes[0].plot.call_args_list if c.kwargs.get("marker") == "v"]
         assert len(calls) == marks

@@ -440,8 +440,10 @@ class ResultDialog(QDialog):
         # Mark the shifts that do not come from the chosen solvent.
         filled = sorted({item["ppm"] for item in self.data if is_pooled(item)})
         if filled:
-            ax.plot(filled, [0] * len(filled), linestyle="none", marker="^",
-                    color="darkorange", markersize=7, zorder=5)
+            # Along the top edge, whatever the zoom, clear of the peaks and the axis.
+            ax.plot(filled, [0.96] * len(filled), linestyle="none", marker="v",
+                    color="darkorange", markersize=8, zorder=5,
+                    transform=ax.get_xaxis_transform())
 
         ax.set_xlabel("Chemical Shift (ppm)")
         ax.set_ylabel("Intensity")
