@@ -59,7 +59,7 @@ python scripts/build_reference.py --pooled
 
 The builder verifies the source checksum before processing the SDF. Source
 metadata and rebuild options are documented in
-[THIRD_PARTY_SOURCES.md](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.0.3/nmr_predicator_nmrshiftdb2/THIRD_PARTY_SOURCES.md).
+[THIRD_PARTY_SOURCES.md](https://github.com/HiroYokoyama/moleditpy_nmr_predicator_nmrshiftdb2/blob/v4.2.0/nmr_predicator_nmrshiftdb2/THIRD_PARTY_SOURCES.md).
 Review provenance and validation changes whenever reference generation changes.
 
 ## Packaging and release
@@ -67,8 +67,8 @@ Review provenance and validation changes whenever reference generation changes.
 Set `PLUGIN_VERSION` in `nmr_predicator_nmrshiftdb2/__init__.py`, then run:
 
 ```sh
-python scripts/release_common.py verify --version 4.0.4
-python scripts/release_common.py package --version 4.0.4
+python scripts/release_common.py verify --version <version>
+python scripts/release_common.py package --version <version>
 ```
 
 Use the intended version in both commands. The release configuration includes
